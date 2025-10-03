@@ -1,0 +1,87 @@
+.categories-grid-delete {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 24px;
+    padding: 24px;
+    justify-content: center;
+    align-items: stretch;
+}
+
+.category-card-delete {
+    background-color: #fff;
+    border: 2px solid #ccc;
+    border-radius: 16px;
+    padding: 20px;
+    text-align: center;
+    transition: box-shadow 0.3s ease, transform 0.2s ease;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+    position: relative;
+}
+
+.category-card-delete:hover {
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+    transform: translateY(-5px);
+}
+
+.category-card-delete h3 {
+    font-size: 1.2rem;
+    color: #333;
+    margin-bottom: 10px;
+}
+
+.category-card-delete p {
+    font-size: 0.95rem;
+    color: #555;
+    margin-bottom: 15px;
+    min-height: 50px;
+}
+
+.image-categories-delete {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 12px;
+    margin-bottom: 15px;
+}
+
+.btn-danger {
+    background-color: #c0392b;
+    color: #fff;
+    border: none;
+    padding: 10px 18px;
+    font-size: 0.95rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.btn-danger:hover {
+    background-color: #a93226;
+}
+
+.title-categories {
+    color: #187b7b;
+    font-weight: bold;
+    margin-top: 120px;
+}
+
+.button-back-delete{
+    background-color: rgb(221, 240, 240);
+    width: 90px;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 14px;
+    margin-bottom: 45px;
+    transition: background-color 0.3s ease, width 0.5s ease;
+    /* separa los efectos */
+    overflow: hidden;
+    /* evita que el texto sobresalga al reducir */
+    white-space: nowrap;
+}
+
+.button-back-delete:hover{
+    background-color: rgb(238, 246, 246);
+    width: 100px;
+}

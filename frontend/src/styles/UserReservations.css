@@ -1,0 +1,21 @@
+.reserve-list {
+    list-style: none;
+    padding: 0;
+    margin: 20px 0;
+  }
+  
+  .reserve-card {
+    background: #f9fdfd;
+    border: 1px solid #cce6e6;
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 15px;
+    box-shadow: 0 2px 6px rgba(0, 128, 128, 0.1);
+    transition: transform 0.2s ease;
+  }
+  
+  .reserve-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 4px 10px rgba(0, 128, 128, 0.2);
+  }
+  

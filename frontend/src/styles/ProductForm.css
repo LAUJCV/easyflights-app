@@ -1,0 +1,121 @@
+
+.form-product-admin{
+  max-width: 600px;
+  margin: 160px auto 40px auto;
+  padding: 30px;
+  background-color: #e9f9f9;
+  border-radius: 15px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+  font-family: "Segoe UI", sans-serif;
+}
+
+.title-form {
+  text-align: center;
+  color: #007d8c;
+  margin-bottom: 20px;
+}
+
+.form-container-panel{
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.input-form2-panel,
+.textarea-form-panel, 
+.select-product-form {
+  padding: 12px 15px;
+  border: 1px solid #b0d6d6;
+  border-radius: 8px;
+  font-size: 16px;
+  transition: border-color 0.3s;
+}
+
+
+.input-form2-panel,
+.textarea-form-panel,
+.select-product-form {
+  border-color: #007d8c;
+  outline: none;
+}
+
+.textarea-form-panel {
+  min-height: 80px;
+  resize: vertical; 
+}
+
+.button-form-panel {
+  background-color: #00b8b8;
+  color: white;
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.button-form-panel:hover {
+  background-color: #009999;
+}
+
+.back-button-form {
+  background-color: rgb(221, 240, 240);
+  width: 90px;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 14px;
+  margin-bottom: 45px;
+  transition: background-color 0.3s ease, width 0.5s ease;
+  /* separa los efectos */
+  overflow: hidden;
+  /* evita que el texto sobresalga al reducir */
+  white-space: nowrap;
+}
+
+.back-button-form:hover {
+  background-color: rgb(238, 246, 246);
+  width: 100px;
+}
+
+
+.back-button-container {
+  max-width: 600px;
+  margin: -10px auto 0 auto;
+  text-align: right;
+}
+
+.container-features-product{
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 11px;
+  padding: 10px;
+}
+
+.label-feature{
+  display: flex;
+  align-items: center;
+  border: 1px solid #b8dcdc;
+  border-radius: 4px;
+  background-color: #f8fdfd;
+  padding: 8px;
+  cursor: pointer;
+  gap: 10px;
+  font-size: 15px;
+  transition: all 0.5s ease;
+}
+
+.label-feature:hover{
+  background-color: #e9f7f7;
+  box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+.checkbox-feature{
+  accent-color:  #409ba3;
+  width: 15px;
+  height: 15px;
+  cursor: pointer;
+}
+

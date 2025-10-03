@@ -1,0 +1,53 @@
+.admin-panel{
+    margin-left: 10px;
+    min-height: 90vh;
+    margin-top: 120px;
+}
+
+.admin-panel h1{
+    margin-bottom: 30px;
+} 
+
+.table-admin-panel {
+    margin-top: 20px;
+    background-color: rgb(215, 239, 239);
+    border-radius: 8px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+}
+
+.table-admin-panel th {
+    border: 1px solid rgb(196, 215, 215);
+    width: 250px;
+    padding: 5px;
+}
+
+.table-admin-panel tr,td {
+    border: 1px solid rgb(196, 215, 215);
+    width: 250px;
+    padding: 5px;
+    height: auto;
+    background-color: aliceblue;
+}
+
+.table-admin-panel button {
+    height: 26px;
+    width: 80px;
+    margin: 5px 0;
+    background-color:  rgb(182, 238, 238);
+    border: 1px solid rgb(99, 154, 154);
+    transition: all 0.3s ease;
+    text-align: center;
+    padding: 1px;
+}
+
+.table-admin-panel button:hover {
+    background-color:  rgb(205, 240, 240);
+    border: 1px solid rgb(99, 154, 154);
+}
+
+.button-table{
+    text-align: center;
+    padding: 2px;
+}
+
+

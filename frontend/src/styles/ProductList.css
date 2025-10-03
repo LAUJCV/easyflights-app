@@ -1,0 +1,123 @@
+
+.title-products{
+    text-align: center;
+    background-color:  rgb(199, 227, 227);
+    padding: 10px;
+    margin: 15px 0;
+    color: #187b7b;
+}
+
+.product-card img{
+    width: 100%;
+    height: 220px;
+    margin-bottom: 10px;
+}
+
+.product-grid{
+    display: grid;
+    grid-template-columns: repeat(2, 1fr); /*2 columnas*/
+    gap: 10px;
+    max-height: calc(5 * 400px + 4 * 50px);
+    padding: 20px;
+    background-color:  rgb(199, 227, 227);
+}
+
+.product-card{
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background-color: rgba(154, 187, 187, 0.815);
+    height: 100%;
+    border-radius: 8px;
+    position: relative;
+}
+
+.button-container{
+    display:flex ;
+    justify-content: flex-end;
+    margin-right: 20px;
+    margin-bottom: 10px;
+    margin-top: -30px;
+
+}
+
+.button-product{
+    width: 90px;
+    height: 30px;
+    border-radius: 30px;
+    border: none;
+    color: #187b7b;
+    font-weight: bold;
+    transition: all 0.5s ease;
+}
+
+
+.button-product:hover{
+    border: 1px solid rgb(71, 170, 170);
+    transform: scale(1.1);
+}
+
+.description-container{
+    padding: 8px;
+}
+
+.pagination-controls {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    justify-content: flex-end;
+    align-items: center;
+    width: 100%;
+    margin-top: 8px;
+}
+
+.pagination-controls button {
+    border: none;
+    color: rgb(72, 109, 109);
+    text-decoration: underline;
+    text-decoration-color: rgb(72, 109, 109);
+    background-color: white;
+}
+
+.pagination-controls button:hover {
+    color: rgb(110, 143, 143);
+    text-decoration: underline;
+    text-decoration-color: rgb(154, 188, 188);
+    background-color: white;
+}
+
+.pagination-controls button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    border: 1px solid rgb(87, 86, 86);
+    text-decoration: none;
+    background-color:rgb(234, 230, 230);
+}
+
+.favorite-container-icon {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 10;
+    cursor: pointer;
+    padding: 4px;
+    background-color: white;
+    border-radius: 50%;
+    box-shadow: 0 0 4px rgba(0, 0, 0, 0.1);
+}
+
+.heart-icon{
+    width: 20px;
+    height: 20px;
+    transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.heart-icon:hover {
+    transform: scale(1.2); /* Efecto de zoom */
+}
+
+.no-rating {
+    font-size: 0.85rem;
+    color: gray;
+    font-style: italic;
+}

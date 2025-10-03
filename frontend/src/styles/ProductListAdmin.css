@@ -1,0 +1,54 @@
+.list-product-admin-container {
+    min-height: 90h;
+    margin-top: 120px;
+}
+
+.list-product-admin-container h2{
+    margin-left: 10px;
+}
+
+.table-list-admin {
+    margin-top: 20px;
+    margin: 40px auto;
+    text-align: center;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+}
+
+.table-list-admin th{
+    border: 1px solid rgb(196, 215, 215);
+    width: 250px;
+    height: auto;
+    background-color: rgb(212, 233, 233);
+}
+
+.table-list-admin button{
+    margin: 5px;
+    border: 1px solid rgb(166, 166, 165);
+    background-color: rgba(230, 233, 233, 0.777);
+    border-radius: 5px;
+    box-shadow: 1px 1px 3px rgb(0, 0, 0, 0.2);
+}
+
+.table-list-admin button:hover{
+    box-shadow: 1px 1px 3px rgba(255, 255, 255, 0.782);
+}
+
+.back-button {
+    background-color: rgb(221, 240, 240);
+    width: 90px;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background-color 0.3s ease, width 0.5s ease; /* separa los efectos */
+    overflow: hidden; /* evita que el texto sobresalga al reducir */
+    white-space: nowrap;
+    margin-bottom: 20px;
+}
+
+.back-button:hover {
+    background-color: rgb(238, 246, 246);
+    width: 100px;
+}
+
