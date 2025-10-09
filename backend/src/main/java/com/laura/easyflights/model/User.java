@@ -3,6 +3,8 @@ package com.laura.easyflights.model;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -11,6 +13,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 @Entity
@@ -20,6 +23,14 @@ public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @OneToMany(mappedBy = "user")
+    @JsonIgnore // evita el ciclo con Review o ReservationDate
+    private List<Review> reviews;
+
+    @OneToMany(mappedBy = "user")
+    @JsonIgnore
+    private List<ReservationDate> reservationDates;
 
     private String firstName;
     private String lastName;
@@ -31,18 +42,14 @@ public class User {
     private boolean isAdmin = false;
 
     @ManyToMany
-    @JoinTable(
-        name = "user_favorites",
-        joinColumns = @JoinColumn(name = "user_id"),
-        inverseJoinColumns = @JoinColumn(name = "product_id")
-    )
+    @JoinTable(name = "user_favorites", joinColumns = @JoinColumn(name = "user_id"), inverseJoinColumns = @JoinColumn(name = "product_id"))
     private List<Product> favorites = new ArrayList<>();
 
     // Constructor vacío para JPA
     public User() {
     }
 
-    public User(String firstName, String lastName, String email, String password, boolean isAdmin){
+    public User(String firstName, String lastName, String email, String password, boolean isAdmin) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
@@ -50,11 +57,11 @@ public class User {
         this.isAdmin = isAdmin;
     }
 
-    public List<Product> getFavorites(){
+    public List<Product> getFavorites() {
         return favorites;
     }
 
-    public void setFavorites(List<Product> favorites){
+    public void setFavorites(List<Product> favorites) {
         this.favorites = favorites;
     }
 
@@ -70,35 +77,35 @@ public class User {
         this.firstName = firstName;
     }
 
-    public String getLastName(){
+    public String getLastName() {
         return lastName;
     }
 
-    public void setLastName(String lastName){
+    public void setLastName(String lastName) {
         this.lastName = lastName;
     }
 
-    public String getEmail(){
+    public String getEmail() {
         return email;
     }
 
-    public void setEmail(String email){
+    public void setEmail(String email) {
         this.email = email;
     }
 
-    public String getPassword(){
+    public String getPassword() {
         return password;
     }
 
-    public void setPassword(String password){
+    public void setPassword(String password) {
         this.password = password;
     }
 
-    public boolean getIsAdmin(){
+    public boolean getIsAdmin() {
         return isAdmin;
     }
 
-    public void setIsAdmin(boolean isAdmin){
+    public void setIsAdmin(boolean isAdmin) {
         this.isAdmin = isAdmin;
     }
 

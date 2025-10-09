@@ -1,54 +1,132 @@
 .list-product-admin-container {
-    min-height: 90h;
-    margin-top: 120px;
-}
-
-.list-product-admin-container h2{
-    margin-left: 10px;
-}
-
-.table-list-admin {
-    margin-top: 20px;
-    margin: 40px auto;
+    margin: 120px auto 40px auto;
+    max-width: 900px;
+    padding: 20px;
+    background-color: #f5fcfc;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0, 128, 128, 0.1);
+    min-height: 60vh;
+  }
+  
+  .list-product-admin-container h2 {
+    color: #187b7b;
     text-align: center;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
-}
-
-.table-list-admin th{
-    border: 1px solid rgb(196, 215, 215);
-    width: 250px;
-    height: auto;
-    background-color: rgb(212, 233, 233);
-}
-
-.table-list-admin button{
+    margin-bottom: 30px;
+    border-bottom: 2px solid #187b7b;
+    padding-bottom: 8px;
+  }
+  
+  .empty-message {
+    text-align: center;
+    color: #555;
+    font-style: italic;
+    margin-top: 30px;
+  }
+  
+  /* ===== Tabla ===== */
+  .table-list-admin {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: center;
+    margin: 0 auto;
+    box-shadow: 0 4px 8px rgba(0, 128, 128, 0.1);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  
+  .table-list-admin th {
+    background-color: #d4e9e9;
+    color: #125f5f;
+    padding: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid #b2d8d8;
+  }
+  
+  .table-list-admin td {
+    padding: 10px;
+    border-bottom: 1px solid #e1f0f0;
+    color: #333;
+  }
+  
+  .table-list-admin tr:hover td {
+    background-color: #eef8f8;
+  }
+  
+  /* ===== Botones de acción ===== */
+  .table-list-admin button {
     margin: 5px;
-    border: 1px solid rgb(166, 166, 165);
-    background-color: rgba(230, 233, 233, 0.777);
-    border-radius: 5px;
-    box-shadow: 1px 1px 3px rgb(0, 0, 0, 0.2);
-}
-
-.table-list-admin button:hover{
-    box-shadow: 1px 1px 3px rgba(255, 255, 255, 0.782);
-}
-
-.back-button {
-    background-color: rgb(221, 240, 240);
-    width: 90px;
-    padding: 8px 12px;
     border: none;
-    border-radius: 5px;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-weight: 600;
     cursor: pointer;
-    font-size: 14px;
-    transition: background-color 0.3s ease, width 0.5s ease; /* separa los efectos */
-    overflow: hidden; /* evita que el texto sobresalga al reducir */
-    white-space: nowrap;
-    margin-bottom: 20px;
-}
-
-.back-button:hover {
-    background-color: rgb(238, 246, 246);
+    transition: all 0.3s ease;
+  }
+  
+  .edit-btn {
+    background-color: #cdeeee;
+    color: #187b7b;
+  }
+  
+  .edit-btn:hover {
+    background-color: #b4dddd;
+    transform: translateY(-1px);
+  }
+  
+  .delete-btn {
+    background-color: #e57373;
+    color: white;
+  }
+  
+  .delete-btn:hover {
+    background-color: #c62828;
+    transform: translateY(-1px);
+  }
+  
+  /* ===== Botón Volver ===== */
+  .back-container {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 30px;
+  }
+  
+  .back-button {
+    background-color: rgb(221, 240, 240);
     width: 100px;
-}
-
+    padding: 8px 14px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 15px;
+    color: #155b5b;
+    font-weight: 600;
+    transition: background-color 0.3s ease, width 0.4s ease;
+    white-space: nowrap;
+  }
+  
+  .back-button:hover {
+    background-color: rgb(238, 246, 246);
+    width: 115px;
+    transform: translateY(-1px);
+  }
+  
+  /* ===== Responsivo ===== */
+  @media (max-width: 600px) {
+    .table-list-admin th,
+    .table-list-admin td {
+      font-size: 0.9rem;
+      padding: 8px;
+    }
+  
+    .edit-btn,
+    .delete-btn {
+      padding: 5px 10px;
+    }
+  
+    .list-product-admin-container {
+      margin: 100px 10px;
+    }
+  }
+  

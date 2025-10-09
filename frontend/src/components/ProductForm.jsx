@@ -1,202 +1,252 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
-import { useNavigate } from 'react-router-dom';
-
-import '../styles/ProductForm.css'
+import { useNavigate } from "react-router-dom";
+import "../styles/ProductForm.css";
 
 export const ProductForm = () => {
-    const [form, setForm] = useState({
-        name: '',
-        description: '',
-        price: '',
-        categoryId: '',
+  const [form, setForm] = useState({
+    name: "",
+    description: "",
+    price: "",
+    categoryId: "",
+    features: [],
+    images: [],
+  });
+
+  const [categories, setCategories] = useState([]);
+  const [features, setFeatures] = useState([]);
+  const [errors, setErrors] = useState({});
+  const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
+
+  // ======= CARGA DE DATOS =======
+  useEffect(() => {
+    axios
+      .get("http://localhost:8080/api/categories")
+      .then((res) => setCategories(res.data))
+      .catch((err) => console.error("Error al cargar categorías:", err));
+  }, []);
+
+  useEffect(() => {
+    axios
+      .get("http://localhost:8080/api/features")
+      .then((res) => setFeatures(res.data))
+      .catch((err) => console.error("Error al cargar características:", err));
+  }, []);
+
+  // ======= CAMBIOS =======
+  const handleChange = (e) => {
+    const { name, value, files } = e.target;
+
+    if (name === "images") {
+      setForm({ ...form, images: Array.from(files) });
+    } else if (name === "price") {
+      setForm({ ...form, price: parseFloat(value) });
+    } else {
+      setForm({ ...form, [name]: value });
+    }
+
+    setErrors({ ...errors, [name]: "" });
+  };
+
+  const handleFeatureChange = (featureId) => {
+    const selected = form.features.includes(featureId)
+      ? form.features.filter((id) => id !== featureId)
+      : [...form.features, featureId];
+
+    setForm({ ...form, features: selected });
+  };
+
+  // ======= VALIDACIÓN =======
+  const validate = () => {
+    const newErrors = {};
+
+    if (!form.name.trim()) newErrors.name = "El nombre es obligatorio";
+    else if (form.name.length < 3)
+      newErrors.name = "El nombre debe tener al menos 3 caracteres";
+
+    if (!form.description.trim())
+      newErrors.description = "La descripción es obligatoria";
+    else if (form.description.length < 10)
+      newErrors.description = "Debe contener al menos 10 caracteres";
+
+    if (!form.categoryId)
+      newErrors.categoryId = "Debes seleccionar una categoría";
+
+    if (!form.price || form.price <= 0)
+      newErrors.price = "El precio debe ser mayor a 0";
+
+    if (!form.features.length)
+      newErrors.features = "Selecciona al menos una característica";
+
+    if (!form.images.length)
+      newErrors.images = "Debes agregar al menos una imagen";
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  // ======= ENVÍO =======
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setMessage("");
+
+    if (!validate()) return;
+
+    const formData = new FormData();
+    formData.append("name", form.name);
+    formData.append("description", form.description);
+    formData.append("price", form.price);
+    formData.append("categoryId", form.categoryId);
+
+    form.features.forEach((f) => formData.append("features", f));
+    form.images.forEach((img) => formData.append("images", img));
+
+    try {
+      setLoading(true);
+      await axios.post("http://localhost:8080/api/products", formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
+
+      setMessage("✅ ¡Producto añadido exitosamente!");
+      setForm({
+        name: "",
+        description: "",
+        price: "",
+        categoryId: "",
         features: [],
-        images: []
-    })
-
-    const [category, setCategory] = useState([]);
-    const [error, setError] = useState('');
-    const navigate = useNavigate();
-    const [features, setFeature] = useState([]);
-
-    useEffect(() => {
-        axios.get("http://localhost:8080/api/categories")
-            .then((response) => {
-                setCategory(response.data)
-            })
-            .catch((err) => {
-                console.error("Error: ", err);
-            })
-    }, []);
-
-    useEffect(() => {
-        axios.get("http://localhost:8080/api/features")
-            .then(response => {
-                setFeature(response.data)
-            })
-            .catch(err => {
-                console.log("Error al cargar las características: ", err)
-            })
-    }, [])
-
-    const handleFeatureChange = (featureId) => {
-        const selected = form.features.includes(featureId)
-            ? form.features.filter(id => id != featureId)
-            : [...form.features, featureId]
-
-        setForm({ ...form, features: selected })
+        images: [],
+      });
+      setErrors({});
+    } catch (err) {
+      console.error("Error:", err);
+      if (err.response?.status === 409)
+        setMessage("⚠️ El nombre del producto ya existe");
+      else setMessage("❌ Ocurrió un error al guardar el producto");
+    } finally {
+      setLoading(false);
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
+  };
 
-    const handleChange = (e) => {
-        if (e.target.name === 'images') {
-            setForm({ ...form, images: Array.from(e.target.files) });
-        } else if (e.target.name === 'price') {
-            setForm({ ...form, price: parseFloat(e.target.value) })
-        } else {
-            setForm({ ...form, [e.target.name]: e.target.value });
-        }
-    };
+  return (
+    <div className="form-wrapper-form-admin">
+      <form
+        onSubmit={handleSubmit}
+        encType="multipart/form-data"
+        className="form-product-admin"
+      >
+        <h2 className="title-form">Agregar un nuevo producto</h2>
 
-    const handleSubmit = async (e) => {
-            e.preventDefault();
-        
-            if (
-                !form.name || form.name.trim() === '' ||
-                !form.description || form.description.trim() === '' ||
-                !form.categoryId || form.categoryId.trim() === '' ||
-                !form.price || isNaN(form.price) || form.price <= 0 ||
-                !Array.isArray(form.features) || form.features.length === 0 ||
-                !Array.isArray(form.images) || form.images.length === 0
-            ) {
-                alert("Todos los campos deben ser diligenciados");
-                window.scrollTo({ top: 0, behavior: "smooth" });
-                return;
-            }
-        
-            const formData = new FormData();
-            formData.append('name', form.name);
-            formData.append('description', form.description);
-            formData.append('price', form.price);
-            formData.append('categoryId', form.categoryId); // ← Mandamos solo el ID
-        
-            form.features.forEach((featureId) => {
-                formData.append('features', featureId);
-            });
-        
-            form.images.forEach((image) => {
-                formData.append('images', image);
-            });
-        
-            try {
-                const response = await axios.post('http://localhost:8080/api/products', formData, {
-                    headers: {
-                        'Content-Type': 'multipart/form-data'
-                    }
-                });
-        
-                alert('¡Producto añadido exitosamente!');
-                setForm({
-                    name: '',
-                    description: '',
-                    price: '',
-                    categoryId: '',
-                    features: [],
-                    images: []
-                });
-                setError('');
-                window.scrollTo({ top:0, behavior: 'smooth' });
-            } catch (err) {
-                console.error("Error:", err);
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-        
-                if (err.response?.status === 409) {
-                    setError('El nombre del producto ya existe');
-                } else {
-                    setError('Algo salió mal...');
-                }
-            }
-    }
+        {message && <p className="form-message">{message}</p>}
 
-    return (
-        <div className="form-wrapper-form-admin">
-            <form onSubmit={handleSubmit} encType="multipart/form-data" className="form-product-admin">
-                <h2 className="title-form">Agregar un nuevo producto</h2>
-                {error && <p style={{ color: 'red' }}>{error}</p>}
-                <div className="form-container-panel">
-                    <input
-                        className="input-form2-panel"
-                        type="text"
-                        name="name"
-                        placeholder="Nombre del producto"
-                        value={form.name}
-                        onChange={handleChange}
-                    //required
-                    />
+        <div className="form-container-panel">
+          {/* NOMBRE */}
+          <label>Nombre del producto</label>
+          <input
+            className={errors.name ? "input-error" : "input-form2-panel"}
+            type="text"
+            name="name"
+            value={form.name}
+            onChange={handleChange}
+            placeholder="Ej: Vuelo Bogotá - Medellín"
+          />
+          {errors.name && <span className="error-text">{errors.name}</span>}
 
-                    <textarea
-                        className="textarea-form-panel"
-                        type="text"
-                        name="description"
-                        placeholder="Descripción del producto"
-                        value={form.description}
-                        onChange={handleChange}
-                    //required
-                    />
+          {/* DESCRIPCIÓN */}
+          <label>Descripción</label>
+          <textarea
+            className={errors.description ? "input-error" : "textarea-form-panel"}
+            name="description"
+            value={form.description}
+            onChange={handleChange}
+            placeholder="Describe el producto..."
+          />
+          {errors.description && (
+            <span className="error-text">{errors.description}</span>
+          )}
 
-                    <select
-                        className="select-product-form"
-                        name="categoryId"
-                        value={form.categoryId}
-                        onChange={(e) => setForm({ ...form, categoryId: e.target.value })}
-                        //required
-                        >
-                        <option value="">Selecciona una categoría</option>
-                        {category.map((cat) => (
-                            <option key={cat.id} value={cat.id} >{cat.title}</option>
-                        ))}
-                    </select>
+          {/* CATEGORÍA */}
+          <label>Categoría</label>
+          <select
+            className={errors.categoryId ? "input-error" : "select-product-form"}
+            name="categoryId"
+            value={form.categoryId}
+            onChange={handleChange}
+          >
+            <option value="">Selecciona una categoría</option>
+            {categories.map((cat) => (
+              <option key={cat.id} value={cat.id}>
+                {cat.title}
+              </option>
+            ))}
+          </select>
+          {errors.categoryId && (
+            <span className="error-text">{errors.categoryId}</span>
+          )}
 
-                    <input
-                        className="input-form2-panel"
-                        type="number"
-                        name="price"
-                        min="0"
-                        placeholder="Precio del producto en USD"
-                        value={form.price}
-                        onChange={handleChange}
-                    //required
-                    />
+          {/* PRECIO */}
+          <label>Precio (USD)</label>
+          <input
+            className={errors.price ? "input-error" : "input-form2-panel"}
+            type="number"
+            name="price"
+            min="0"
+            value={form.price}
+            onChange={handleChange}
+            placeholder="Ej: 150.00"
+          />
+          {errors.price && <span className="error-text">{errors.price}</span>}
 
-                    <div className="container-features-product">
-                        {features.map(feature => (
-                            <label key={feature.id} className="label-feature">
-                                <input
-                                    type="checkbox"
-                                    className="checkbox-feature"
-                                    checked={form.features.includes(feature.id)}
-                                    onChange={() => handleFeatureChange(feature.id)}
-                                />
-                                {feature.icon}  {feature.name}
-                            </label>
-                        ))}
-                    </div>
-
-                    <input
-                        className="input-form2-panel"
-                        type="file"
-                        name="images"
-                        accept="image/*"
-                        multiple
-                        onChange={handleChange}
-                    //required
-                    />
-
-                    <button type="submit" className="button-form-panel">Guardar</button>
-                </div>
-            </form>
-            <div className="back-button-container">
-                <button className="back-button-form" onClick={() => navigate(-1)} > ⬅ Volver</button>
+          {/* FEATURES */}
+          <div className="features-section">
+            <p className="features-title">Características:</p>
+            <div className="container-features-product">
+              {features.map((feature) => (
+                <label key={feature.id} className="label-feature">
+                  <input
+                    type="checkbox"
+                    checked={form.features.includes(feature.id)}
+                    onChange={() => handleFeatureChange(feature.id)}
+                    className="checkbox-feature"
+                  />
+                  {feature.icon} {feature.name}
+                </label>
+              ))}
             </div>
+            {errors.features && (
+              <span className="error-text">{errors.features}</span>
+            )}
+          </div>
+
+          {/* IMÁGENES */}
+          <label>Imágenes del producto</label>
+          <input
+            className={errors.images ? "input-error" : "input-form2-panel"}
+            type="file"
+            name="images"
+            accept="image/*"
+            multiple
+            onChange={handleChange}
+          />
+          {errors.images && <span className="error-text">{errors.images}</span>}
+
+          <button
+            type="submit"
+            className="button-form-panel"
+            disabled={loading}
+          >
+            {loading ? "Guardando..." : "Guardar"}
+          </button>
         </div>
-    )
-}
+      </form>
+
+      <div className="back-button-container">
+        <button className="back-button-form" onClick={() => navigate(-1)}>
+          ⬅ Volver
+        </button>
+      </div>
+    </div>
+  );
+};

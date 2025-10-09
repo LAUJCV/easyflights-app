@@ -2,6 +2,7 @@ package com.laura.easyflights.model;
 
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 import jakarta.persistence.CascadeType;
@@ -24,10 +25,11 @@ public class Category {
     private String description;
 
     @OneToMany(mappedBy = "category")
-    @JsonIgnoreProperties({"category", "features", "lstReservationDate"})
+    @JsonIgnore 
     private List<Product> products;
 
     @OneToOne(mappedBy = "category", cascade = CascadeType.ALL)
+    @JsonIgnoreProperties("category") // evita recursión con CategoryImage∫
     private CategoryImage image;
 
     // Constructor vacío

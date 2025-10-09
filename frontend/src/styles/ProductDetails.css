@@ -1,3 +1,4 @@
+/* ====== ESTRUCTURA GENERAL ====== */
 .product-details {
   display: flex;
   flex-direction: column;
@@ -6,36 +7,70 @@
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
+.title-description {
+  color: #187b7b;
+  font-weight: bold;
+  font-size: 28px;
+  margin-bottom: 10px;
+}
+
+.detail-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* ====== MENSAJE INLINE ====== */
+.message-banner {
+  text-align: center;
+  font-weight: 500;
+  margin: 20px auto;
+  padding: 10px 15px;
+  border-radius: 6px;
+  width: fit-content;
+  animation: fadeIn 0.5s ease;
+}
+
+.message-banner.success {
+  color: #0a7d70;
+  background-color: #daf7f2;
+  border: 1px solid #a5e0d9;
+}
+
+.message-banner.error {
+  color: #a93226;
+  background-color: #fdecea;
+  border: 1px solid #f5b7b1;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ====== BOTÓN VOLVER ====== */
 .button-details {
   background-color: rgb(80, 148, 148);
-  width: 90px;
+  color: white;
+  width: 100px;
   padding: 8px 12px;
   border: none;
   border-radius: 5px;
   cursor: pointer;
   font-size: 14px;
-  transition: background-color 0.3s ease, width 0.5s ease;
-  /* separa los efectos */
-  overflow: hidden;
-  /* evita que el texto sobresalga al reducir */
-  white-space: nowrap;
+  transition: all 0.3s ease;
 }
 
 .button-details:hover {
-  background-color: rgb(238, 246, 246);
-  width: 100px;
+  background-color: #187b7b;
+  transform: translateY(-2px);
 }
 
-.title-description {
-  color: #187b7b;
-  font-weight: bold;
-}
-
+/* ====== GALERÍA ====== */
 .image-gallery {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 20px;
-  position: relative;
   align-items: start;
   width: 100%;
 }
@@ -63,10 +98,13 @@
 .button-more button {
   border: 1px solid transparent;
   background-color: rgb(207, 232, 232);
-  margin-bottom: 10px;
-  padding: 5px 10px;
-  transition: all 0.5s ease;
-  border-radius: 4px;
+  margin: 20px 0;
+  padding: 6px 12px;
+  transition: all 0.4s ease;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 500;
+  color: #155b5b;
 }
 
 .button-more button:hover {
@@ -74,7 +112,7 @@
   background-color: rgb(228, 237, 237);
 }
 
-
+/* ====== MODAL GALERÍA ====== */
 .modal-overlay {
   position: fixed;
   top: 0;
@@ -87,27 +125,27 @@
   display: flex;
   justify-content: center;
   align-items: flex-start;
-  padding: 30px 30px;
+  padding: 30px;
 }
 
 .modal-container {
   width: 100%;
   max-width: 1200px;
   color: white;
+  text-align: center;
 }
 
 .modal-grid {
   margin-top: 30px;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
   gap: 20px;
 }
 
-
 .modal-grid img {
-  width: 500px;
-  height: auto;
-  transition: transform 0.6s ease;
+  width: 100%;
+  border-radius: 10px;
+  transition: transform 0.3s ease;
 }
 
 .modal-grid img:hover {
@@ -116,48 +154,22 @@
 
 .close-button {
   margin-top: 20px;
-  background-color: rgb(0, 0, 0);
-  border: 1px solid white;
+  background-color: #000;
+  border: 1px solid #ccc;
   color: white;
   width: 100px;
-  transition: all 0.5s ease;
+  padding: 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
 }
 
 .close-button:hover {
-  background-color: rgb(61, 60, 60);
-  border: 1px solid rgb(139, 137, 137);
-  box-shadow: 0 3px 8px rgb(127, 126, 126);
+  background-color: #333;
+  transform: translateY(-2px);
 }
 
-@media screen and (max-width: 800px) {
-  .image-gallery {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 20px;
-  }
-}
-
-@media screen and (max-width: 600px) {
-  .principal-image img {
-    width: 100%;
-    height: auto;
-    border-radius: 10px;
-  }
-
-  .image-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    grid-template-rows: auto;
-    place-items: center;
-    gap: 30px;
-    background-color: rgb(204, 222, 222);
-  }
-
-  .back-button {
-    margin-top: 50px;
-  }
-}
-
+/* ====== CARACTERÍSTICAS ====== */
 .features-section {
   border-top: 5px solid #509494;
   margin-top: 50px;
@@ -172,7 +184,6 @@
   margin-bottom: 25px;
 }
 
-
 .list-features {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -181,25 +192,69 @@
   list-style: none;
 }
 
-.button-add-date {
-  background-color: #cdeeee;
-  padding: 6px 12px;
-  border-radius: 4px;
+/* ====== BLOQUE DE RESERVA ====== */
+.reservation-section {
+  border-top: 5px solid #509494;
+  margin-top: 50px;
+  padding: 30px 20px;
+  background-color: #f5fcfc;
+  border-radius: 12px;
+  box-shadow: 0 2px 6px rgba(0, 128, 128, 0.1);
+}
+
+.reservation-title {
+  color: #187b7b;
+  font-weight: bold;
+  font-size: 22px;
+  margin-bottom: 20px;
+  border-bottom: 2px solid #187b7b;
+  padding-bottom: 8px;
+}
+
+.btn-reserve {
+  background: linear-gradient(180deg, #60C9D6, #2AA1BD);
+  color: white;
+  font-weight: 700;
+  padding: 12px 20px;
   border: none;
+  border-radius: 10px;
   cursor: pointer;
-  transition: background-color 0.3s ease;
+  box-shadow: 0 6px 14px rgba(42,161,189,0.25);
+  transition: all 0.3s ease;
 }
 
-.button-add-date:hover {
-  background-color: #b4dddd;
+.btn-reserve:hover {
+  background: #1E7E98;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px rgba(30,126,152,0.3);
 }
 
+.btn-reserve:disabled {
+  background: #cfe5ea;
+  color: #5a7a86;
+  cursor: not-allowed;
+  box-shadow: none;
+}
 
+.text-reserved {
+  background-color: #e6f6f7;
+  border-left: 5px solid #2b7a78;
+  color: #2b7a78;
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 500;
+  margin-top: 12px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+}
+
+/* ====== POLÍTICAS ====== */
 .policy-section {
   border-top: 4px solid #187b7b;
   background-color: #f9fdfd;
-  padding: 20px 20px;
-  margin-top: 20px;
+  padding: 20px;
+  margin-top: 40px;
+  border-radius: 10px;
 }
 
 .title-policies-product {
@@ -241,12 +296,6 @@
   margin-bottom: 10px;
 }
 
-.policie-item p {
-  font-size: 15px;
-  color: #444;
-  line-height: 1.5;
-}
-
 .no-policies-msg {
   text-align: center;
   color: #888;
@@ -254,6 +303,48 @@
   padding: 20px;
 }
 
+/* ====== RESEÑAS ====== */
+.rating-section {
+  background-color: #e0f6f6;
+  padding: 30px;
+  border-radius: 12px;
+  margin: 40px auto;
+  max-width: 700px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.summaty-review h4 {
+  color: #187b7b;
+  font-size: 24px;
+  margin-bottom: 10px;
+  border-bottom: 2px solid #187b7b;
+  padding-bottom: 8px;
+}
+
+.review-card {
+  background-color: rgba(154, 187, 187, 0.2);
+  padding: 15px 20px;
+  border-radius: 8px;
+  margin-bottom: 15px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.review-card strong {
+  color: #155b5b;
+}
+
+.review-card small {
+  color: #555;
+  font-size: 13px;
+}
+
+.review-card p {
+  margin-top: 8px;
+  font-size: 15px;
+  color: #333;
+}
+
+/* ====== COMPARTIR ====== */
 .button-share {
   background-color: #cdeeee;
   color: #187b7b;
@@ -273,334 +364,33 @@
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
 }
 
-.button-share:active {
-  background-color: #a0dbdb;
-  transform: scale(0.98);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+/* ====== RESPONSIVE ====== */
+@media screen and (max-width: 800px) {
+  .image-gallery {
+    grid-template-columns: 1fr;
+  }
 }
 
-.rating-section {
-  background-color: rgb(199, 227, 227);
-  padding: 20px;
-  border-radius: 12px;
-  margin: 20px auto;
-  max-width: 700px;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+@media screen and (max-width: 600px) {
+  .policy-section,
+  .rating-section,
+  .reservation-section {
+    padding: 20px 10px;
+  }
+
+  .title-description {
+    font-size: 22px;
+  }
+
+  .btn-reserve {
+    width: 100%;
+    justify-content: center;
+  }
 }
 
-.rating-section h4 {
-  color: #187b7b;
-  margin-bottom: 10px;
-  border-bottom: 2px solid #187b7b;
-  padding-bottom: 5px;
-}
-
-
-.rating-section p {
-  margin-top: 5px;
-  margin-bottom: 15px;
-  color: #333;
-}
-
-
-.reviews-list {
-  margin-bottom: 30px;
-}
-
-.review-card {
-  background-color: rgba(154, 187, 187, 0.3);
-  padding: 15px;
-  border-radius: 8px;
-  margin-bottom: 10px;
-}
-
-.review-card strong {
-  color: #187b7b;
-}
-
-
-.review-form-container {
-  background-color: rgba(154, 187, 187, 0.4);
-  padding: 20px;
-  border-radius: 8px;
-  margin-top: 20px;
-}
-
-.review-form-container h3 {
-  color: #187b7b;
-  margin-bottom: 15px;
-  border-bottom: 2px solid #187b7b;
-  padding-bottom: 5px;
-}
-
-.textarea-review {
-  width: 100%;
-  height: 80px;
-  padding: 10px;
-  margin: 10px 0;
-  resize: vertical;
-  border: 1px solid #ccc;
-  border-radius: 6px;
-  background-color: #eaffff;
-}
-
-.button-submit-review {
-  background-color: #187b7b;
-  color: white;
-  padding: 8px 20px;
-  border: none;
-  border-radius: 30px;
-  cursor: pointer;
-  font-weight: bold;
-  transition: background-color 0.3s ease;
-}
-
-.button-submit-review:hover {
-  background-color: #145d5d;
-}
-
-/* Contenedor principal de reseñas */
-.rating-section {
-  min-width: 100%;
-  margin: 40px auto;
-  padding: 30px;
-  background-color: #e0f6f6;
-  border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-}
-
-/* Sección resumen */
-.summaty-review h4 {
-  color: #187b7b;
-  font-size: 24px;
-  margin-bottom: 10px;
-  border-bottom: 2px solid #187b7b;
-  padding-bottom: 8px;
-}
-
-.summaty-review p {
-  font-size: 16px;
-  color: #444;
-  margin: 10px 0 20px 0;
-}
-
-
-.reviews-container {
-  margin-top: 20px;
-}
-
-
-.review-card {
-  background-color: rgba(154, 187, 187, 0.2);
-  padding: 15px 20px;
-  border-radius: 8px;
-  margin-bottom: 15px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-}
-
-.review-card strong {
-  color: #155b5b;
-}
-
-.review-card small {
-  color: #555;
-  font-size: 13px;
-}
-
-.review-card p {
-  margin-top: 8px;
-  font-size: 15px;
-  color: #333;
-}
-
-
-.rating-section {
-  min-width: 100%;
-  margin: 40px auto;
-  padding: 30px;
-  background-color: #e0f6f6;
-  border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-}
-
-
-.summaty-review h4 {
-  color: #187b7b;
-  font-size: 24px;
-  margin-bottom: 10px;
-  border-bottom: 2px solid #187b7b;
-  padding-bottom: 8px;
-}
-
-.summaty-review p {
-  font-size: 16px;
-  color: #444;
-  margin: 10px 0 20px 0;
-}
-
-/* Contenedor de lista de reseñas */
-.reviews-container {
-  margin-top: 20px;
-}
-
-
-.review-card {
-  background-color: rgba(154, 187, 187, 0.2);
-  padding: 15px 20px;
-  border-radius: 8px;
-  margin-bottom: 15px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-}
-
-.review-card strong {
-  color: #155b5b;
-}
-
-.review-card small {
-  color: #555;
-  font-size: 13px;
-}
-
-.review-card p {
-  margin-top: 8px;
-  font-size: 15px;
-  color: #333;
-}
-
-
-.form-review-container {
-  margin-top: 40px;
-  padding: 20px;
-  background-color: rgba(154, 187, 187, 0.15);
-  border-radius: 10px;
-  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.05);
-}
-
-.text-reserved {
-  background-color: #e6f6f7;
-
-  border-left: 5px solid #2b7a78;
-  color: #2b7a78;
-  padding: 12px 20px;
-  border-radius: 8px;
-  font-size: 16px;
-  font-weight: 500;
-  margin-top: 12px;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
-}
-
-/* ====== Bloque de reserva “ahora” ====== */
-.add-date-form{
-  background: #fff;
-  border: 1px solid rgba(42,161,189,.15);
-  border-radius: 14px;
-  padding: 16px;
-  box-shadow: 0 8px 22px rgba(30,126,152,.08);
-}
-
-.reservation{
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.reservation .title-features{
-  margin: 0;
-  color: #1E7E98;           /* var(--ef-agua-700) */
-  font-weight: 800;
-  letter-spacing: .2px;
-}
-
-/* ====== Botón principal de reserva ====== */
-.btn-reserve{
-  --btn-bg-1: #60C9D6;      /* var(--ef-agua-500) */
-  --btn-bg-2: #2AA1BD;      /* var(--ef-agua-600) */
-  --btn-bg-h: #1E7E98;      /* var(--ef-agua-700) */
-
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-
-  padding: 10px 18px;
-  border: 0;
-  border-radius: 12px;
-
-  background: linear-gradient(180deg, var(--btn-bg-1), var(--btn-bg-2));
-  color: #ffffff;
-  font-weight: 800;
-  letter-spacing: .2px;
-  cursor: pointer;
-
-  box-shadow: 0 10px 20px rgba(42,161,189,.20);
-  transition: transform .12s ease, box-shadow .12s ease, filter .12s ease, background .12s ease;
-}
-
-/* Flechita sutil al final */
-.btn-reserve::after{
-  content: "→";
-  font-weight: 900;
-  transform: translateX(0);
-  transition: transform .12s ease;
-}
-
-/* Hover/active/focus */
-.btn-reserve:hover{
-  background: var(--btn-bg-h);
-  box-shadow: 0 14px 26px rgba(30,126,152,.26);
-  transform: translateY(-1px);
-}
-.btn-reserve:hover::after{ transform: translateX(2px); }
-
-.btn-reserve:active{
-  transform: translateY(0);
-  box-shadow: 0 8px 18px rgba(30,126,152,.20);
-}
-
-.btn-reserve:focus{
-  outline: none;
-  box-shadow:
-    0 0 0 3px rgba(42,161,189,.18),
-    0 10px 20px rgba(42,161,189,.20);
-}
-
-/* Deshabilitado (si algún día lo necesitas) */
-.btn-reserve:disabled{
-  background: #cfe5ea;
-  color: #5a7a86;
-  box-shadow: none;
-  cursor: not-allowed;
-}
-
-
-
-/* ====== Sección de reserva ====== */
-.reservation-section {
-  border-top: 5px solid #509494;
-  margin-top: 50px;
-  padding: 30px 20px;
-  background-color: #f5fcfc;
-  border-radius: 12px;
-  box-shadow: 0 2px 6px rgba(0, 128, 128, 0.1);
-}
-
-.reservation-title {
+.loading {
+  text-align: center;
   color: #187b7b;
   font-weight: bold;
-  font-size: 22px;
-  margin-bottom: 20px;
-  border-bottom: 2px solid #187b7b;
-  padding-bottom: 8px;
-}
-
-.reservation-actions {
-  display: flex;
-  justify-content: center;
-  margin-top: 10px;
-}
-
-/* Responsive: apila título y botón en pantallas pequeñas */
-@media (max-width: 560px){
-  .reservation{ flex-direction: column; align-items: stretch; }
-  .btn-reserve{ width: 100%; justify-content: center; }
+  margin-top: 100px;
 }

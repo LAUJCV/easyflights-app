@@ -1,111 +1,156 @@
 package com.laura.easyflights.controller;
 
-import java.io.File;
 import java.io.IOException;
 import java.util.List;
-import java.util.Optional;
 
-import com.laura.easyflights.model.Category;
-import com.laura.easyflights.model.CategoryImage;
-import com.laura.easyflights.service.CategoryService;
-
-import org.springframework.beans.factory.annotation.Autowired;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+
+import com.laura.easyflights.model.Category;
+import com.laura.easyflights.service.CategoryService;
 
 @RestController
 @RequestMapping("/api/categories")
 @CrossOrigin(origins = "http://localhost:3000")
 public class CategoryController {
 
-    @Autowired
-    private CategoryService categoryService;
+    private static final Logger logger = LoggerFactory.getLogger(CategoryController.class);
 
-    // Obtener todas las categorías
-    @GetMapping
-    public List<Category> getAllCategories() {
-        return categoryService.getAllCategories();
+    private final CategoryService categoryService;
+
+    public CategoryController(CategoryService categoryService) {
+        this.categoryService = categoryService;
     }
 
-    // Crear una nueva categoría con imagen
+    // ================================
+    // OBTENER TODAS LAS CATEGORÍAS
+    // ================================
+    @GetMapping
+    public ResponseEntity<?> getAllCategories() {
+        logger.info("Solicitud recibida: obtener todas las categorías.");
+
+        try {
+            List<Category> categories = categoryService.getAllCategories();
+
+            if (categories.isEmpty()) {
+                logger.warn("No existen categorías registradas en el sistema.");
+                return ResponseEntity.status(HttpStatus.NO_CONTENT)
+                        .body("No existen categorías registradas");
+            }
+
+            logger.info("{} categorías encontradas y enviadas correctamente.", categories.size());
+            return ResponseEntity.ok(categories);
+
+        } catch (Exception e) {
+            logger.error("Error al obtener las categorías: {}", e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Error al obtener las categorías: " + e.getMessage());
+        }
+    }
+
+    // ================================
+    // CREAR NUEVA CATEGORÍA CON IMAGEN
+    // ================================
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<?> createCategory(
             @RequestParam("title") String title,
             @RequestParam("description") String description,
             @RequestParam("image") MultipartFile imageFile) {
 
-        String normalizedTitle = title.trim().toLowerCase();
+        logger.info("🆕 Solicitud recibida para crear una categoría. Título: '{}'", title);
 
-        System.out.println(">> Título recibido del frontend: '" + title + "'");
-        System.out.println(">> Título normalizado: '" + normalizedTitle + "'");
-
-        if (categoryService.categoryTitleExists(normalizedTitle)) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).body("La categoría ya existe");
-        }
-
-        Category category = new Category();
-        category.setTitle(title.trim());
-        category.setDescription(description.trim());
-
-        // Guardar imagen en el sistema de archivos
-        String assetsDir = "/Users/lauracamargo/Documents/ProyectoDG/backend/uploads";
-        File dir = new File(assetsDir);
-        if (!dir.exists()) {
-            dir.mkdirs();
-        }
-
-        String fileName = imageFile.getOriginalFilename();
-        String path = assetsDir + "/" + fileName;
         try {
-            imageFile.transferTo(new File(path));
+            Category saved = categoryService.createCategoryWithImage(title, description, imageFile);
+            logger.info("Categoría '{}' creada exitosamente con ID={}", saved.getTitle(), saved.getId());
+            return ResponseEntity.status(HttpStatus.CREATED).body(saved);
+
+        } catch (IllegalArgumentException e) {
+            logger.warn("Error de validación al crear categoría '{}': {}", title, e.getMessage());
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
+
+        } catch (RuntimeException e) {
+            logger.warn("Conflicto al crear la categoría '{}': {}", title, e.getMessage());
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
+
         } catch (IOException e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error al guardar la imagen");
+            logger.error("Error al guardar imagen de la categoría '{}': {}", title, e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Error al guardar la imagen: " + e.getMessage());
+
+        } catch (Exception e) {
+            logger.error("Error inesperado al crear la categoría '{}': {}", title, e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Error al crear la categoría: " + e.getMessage());
         }
-
-        // Asociar la imagen a la categoría
-        CategoryImage imageCategory = new CategoryImage();
-        imageCategory.setUrl("/uploads/" + fileName);
-        imageCategory.setCategory(category);
-        category.setImage(imageCategory);
-
-        // Guardar la categoría con la imagen
-        Category savedWithImage = categoryService.createCategory(category);
-        System.out.println(">> Guardando categoría: " + savedWithImage.getTitle());
-        return ResponseEntity.ok(savedWithImage);
     }
 
-    // Buscar categoría por ID
-    @GetMapping("/by-category/{categoryId}")
-    public ResponseEntity<Category> getCategoryById(@PathVariable("categoryId") Long id) {
-        Optional<Category> optionalCategory = categoryService.findCategoryById(id);
-        return optionalCategory.map(ResponseEntity::ok)
-                               .orElseGet(() -> ResponseEntity.notFound().build());
+    // ================================
+    // OBTENER CATEGORÍA POR ID
+    // ================================
+    @GetMapping("/{id}")
+    public ResponseEntity<?> getCategoryById(@PathVariable Long id) {
+        logger.info("🔎 Buscando categoría con ID={}", id);
+
+        return categoryService.findCategoryById(id)
+                .<ResponseEntity<?>>map(category -> {
+                    logger.info("Categoría encontrada: {}", category.getTitle());
+                    return ResponseEntity.ok(category);
+                })
+                .orElseGet(() -> {
+                    logger.warn("No se encontró categoría con ID={}", id);
+                    return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                            .body("Categoría no encontrada");
+                });
     }
 
-    // Eliminar una categoría
+    // ================================
+    // ELIMINAR CATEGORÍA POR ID
+    // ================================
     @DeleteMapping("/{id}")
     public ResponseEntity<?> deleteCategory(@PathVariable Long id) {
+        logger.info("Solicitud recibida para eliminar categoría con ID={}", id);
+
         try {
-        categoryService.deleteCategory(id);
-        return ResponseEntity.noContent().build();
+            categoryService.deleteCategory(id);
+            logger.info("Categoría con ID={} eliminada correctamente.", id);
+            return ResponseEntity.ok("Categoría eliminada exitosamente");
+
         } catch (IllegalStateException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
+            logger.warn("No se puede eliminar la categoría con ID={} (asociada a productos): {}", id, e.getMessage());
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
+
+        } catch (RuntimeException e) {
+            logger.warn("Categoría con ID={} no encontrada: {}", id, e.getMessage());
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
+
+        } catch (Exception e) {
+            logger.error("Error interno al eliminar categoría con ID={}: {}", id, e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Error al eliminar la categoría: " + e.getMessage());
         }
     }
 
+    // ================================
+    // ELIMINAR TODAS LAS CATEGORÍAS
+    // ================================
     @DeleteMapping
-    public ResponseEntity<Void> deleteAllCategories(){
-        categoryService.deleteAllCategories();
-        return ResponseEntity.noContent().build();
+    public ResponseEntity<?> deleteAllCategories() {
+        logger.info("Solicitud recibida: eliminar TODAS las categorías.");
+
+        try {
+            categoryService.deleteAllCategories();
+            logger.info("Todas las categorías fueron eliminadas correctamente.");
+            return ResponseEntity.ok("Todas las categorías fueron eliminadas correctamente");
+
+        } catch (Exception e) {
+            logger.error("Error al eliminar todas las categorías: {}", e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Error al eliminar todas las categorías: " + e.getMessage());
+        }
     }
 }

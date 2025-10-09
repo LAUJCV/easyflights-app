@@ -2,7 +2,8 @@ package com.laura.easyflights.service;
 
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import com.laura.easyflights.model.Feature;
@@ -11,27 +12,62 @@ import com.laura.easyflights.repository.FeatureRepository;
 @Service
 public class FeatureService {
 
-    @Autowired
-    private FeatureRepository featureRepository;
+    private static final Logger logger = LoggerFactory.getLogger(FeatureService.class);
 
-    //Método para guardar las características
-    public Feature saveFeature(Feature feature){
-        return featureRepository.save(feature);
+    private final FeatureRepository featureRepository;
+
+    public FeatureService(FeatureRepository featureRepository) {
+        this.featureRepository = featureRepository;
     }
 
-    //Método para buscar si existe el nombre
-    public boolean existsByName(String name){
-        return featureRepository.existsByNameIgnoreCase(name);
+    // ====================================
+    // OBTENER TODAS LAS FEATURES
+    // ====================================
+    public List<Feature> getAllFeatures() {
+        logger.info("Obteniendo todas las características registradas...");
+        List<Feature> features = featureRepository.findAll();
+        logger.info("Se encontraron {} características", features.size());
+        return features;
     }
 
-    //Método para eliminar características
-    public void deleteFeature(Long id){
+    // ====================================
+    // CREAR NUEVA FEATURE CON VALIDACIÓN
+    // ====================================
+    public Feature saveFeature(Feature feature) {
+        logger.info("Intentando guardar nueva característica: {}", feature.getName());
+
+        if (feature.getName() == null || feature.getName().trim().isEmpty()) {
+            logger.warn("Creación fallida: nombre nulo o vacío");
+            throw new IllegalArgumentException("El nombre de la característica es obligatorio");
+        }
+
+        if (featureRepository.existsByNameIgnoreCase(feature.getName().trim())) {
+            logger.warn("Ya existe una característica con el nombre '{}'", feature.getName());
+            throw new RuntimeException("Ya existe una característica con el nombre: " + feature.getName());
+        }
+
+        if (feature.getIcon() == null || feature.getIcon().trim().isEmpty()) {
+            logger.warn("Creación fallida: ícono no proporcionado para '{}'", feature.getName());
+            throw new IllegalArgumentException("Debe seleccionar un ícono para la característica");
+        }
+
+        Feature saved = featureRepository.save(feature);
+        logger.info("Característica '{}' creada exitosamente con ID={}", saved.getName(), saved.getId());
+        return saved;
+    }
+
+    // ====================================
+    // ELIMINAR FEATURE POR ID
+    // ====================================
+    public void deleteFeature(Long id) {
+        logger.info("Intentando eliminar característica con ID={}", id);
+
+        if (!featureRepository.existsById(id)) {
+            logger.warn("No existe una característica con el ID {}", id);
+            throw new RuntimeException("No existe una característica con el ID " + id);
+        }
+
         featureRepository.deleteById(id);
+        logger.info("Característica con ID={} eliminada correctamente", id);
     }
-
-    //Método para obtener las características.
-    public List<Feature> getAllFeatures(){
-        return featureRepository.findAll();
-    }
-    
 }

@@ -1,0 +1,20 @@
+# Node (frontend)
+frontend/node_modules/
+frontend/.env
+frontend/dist/
+
+# Java (backend)
+backend/target/
+backend/.env
+
+# IDEs / editores
+.vscode/
+.idea/
+*.iml
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

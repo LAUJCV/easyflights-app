@@ -3,7 +3,7 @@ package com.laura.easyflights.model;
 import java.util.ArrayList;
 import java.util.List;
 
-
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 import jakarta.persistence.*;
@@ -37,10 +37,11 @@ public class Product {
     private List<Feature> features;
 
     @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
-    @JsonIgnoreProperties("product")
+    @JsonIgnore 
     private List<ReservationDate> lstReservationDate = new ArrayList<>();
 
     @OneToMany(mappedBy = "product", cascade = CascadeType.ALL)
+    @JsonIgnore 
     private List<Review> reviews = new ArrayList<>();
 
 

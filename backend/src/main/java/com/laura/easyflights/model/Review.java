@@ -2,7 +2,7 @@ package com.laura.easyflights.model;
 
 import java.time.LocalDate;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -25,11 +25,22 @@ public class Review {
 
     @ManyToOne
     @JoinColumn(name = "product_id")
-    @JsonIgnore 
+    @JsonIgnoreProperties({
+        "reviews", 
+        "lstReservationDate", 
+        "category", 
+        "features", 
+        "images"
+    })
     private Product product;
 
     @ManyToOne
     @JoinColumn(name = "user_id")
+    @JsonIgnoreProperties({
+        "reviews", 
+        "reservations", 
+        "favorites"
+    }) 
     private User user;
 
     public Review (){

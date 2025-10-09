@@ -1,11 +1,8 @@
 package com.laura.easyflights.model;
 
-import jakarta.persistence.Entity;
-
-import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 import jakarta.persistence.*;
-import jakarta.persistence.Id;
 
 @Entity
 public class CategoryImage {
@@ -15,9 +12,9 @@ public class CategoryImage {
 
     private String url;
 
-    @JsonIgnore
     @OneToOne
     @JoinColumn(name = "category_id")
+    @JsonIgnoreProperties("image")
     private Category category;
 
     public CategoryImage(){

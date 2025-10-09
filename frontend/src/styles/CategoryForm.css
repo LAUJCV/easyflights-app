@@ -1,35 +1,56 @@
-
-.category-form-create{
+.category-form-create {
     max-width: 600px;
     margin: 160px auto 40px auto;
     padding: 30px;
     background-color: #e9f9f9;
     border-radius: 15px;
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
-    font-family: "Segoe UI", sans-serif
-}
-
-.title-category-form{
+    font-family: "Segoe UI", sans-serif;
+  }
+  
+  .title-category-form {
     text-align: center;
     color: #007d8c;
     margin-bottom: 20px;
-}
-
-.form-container-category-form{
+  }
+  
+  .form-container-category-form {
     display: flex;
     flex-direction: column;
-    gap: 20px;
-}
-
-.imput-category-form, .textarea-category-form{
+    gap: 18px;
+  }
+  
+  .label-category {
+    font-weight: 500;
+    color: #006e78;
+    font-size: 15px;
+    margin-bottom: -8px;
+  }
+  
+  .imput-category-form,
+  .textarea-category-form {
     padding: 12px 15px;
     border: 1px solid #b0d6d6;
     border-radius: 8px;
     font-size: 16px;
-    transition: border-color 0.3s;
-}
-
-.save-button-category{
+    transition: border-color 0.3s, box-shadow 0.3s;
+    outline: none;
+    font-family: inherit;
+  }
+  
+  .imput-category-form:focus,
+  .textarea-category-form:focus {
+    border-color: #00b8b8;
+    box-shadow: 0 0 4px rgba(0, 184, 184, 0.4);
+  }
+  
+  .textarea-category-form {
+    min-height: 100px;
+    resize: vertical;
+  }
+  
+  /* ----- BOTONES ----- */
+  .save-button-category {
     background-color: #00b8b8;
     color: white;
     padding: 12px;
@@ -38,13 +59,18 @@
     font-size: 16px;
     cursor: pointer;
     transition: background-color 0.3s ease;
-}
-
-.save-button-category:hover{
+  }
+  
+  .save-button-category:hover {
     background-color: #009999;
-}
-
-.back-button-form-category{
+  }
+  
+  .save-button-category:disabled {
+    background-color: #b2dede;
+    cursor: not-allowed;
+  }
+  
+  .back-button-form-category {
     background-color: rgb(221, 240, 240);
     width: 90px;
     padding: 8px 12px;
@@ -54,13 +80,56 @@
     font-size: 14px;
     margin-bottom: 45px;
     transition: background-color 0.3s ease, width 0.5s ease;
-    /* separa los efectos */
     overflow: hidden;
-    /* evita que el texto sobresalga al reducir */
     white-space: nowrap;
-}
-
-.back-button-form-category:hover{
+  }
+  
+  .back-button-form-category:hover {
     background-color: rgb(238, 246, 246);
     width: 100px;
-}
+  }
+  
+  /* ----- MENSAJES Y ERRORES ----- */
+  .form-message {
+    text-align: center;
+    font-weight: 500;
+    color: #006e78;
+    background-color: #d4f5f5;
+    padding: 8px 12px;
+    border-radius: 6px;
+    margin-bottom: 10px;
+  }
+  
+  .form-message:empty {
+    display: none;
+  }
+  
+  .error {
+    border: 1px solid #d9534f !important;
+  }
+  
+  .error-text {
+    color: #d9534f;
+    font-size: 0.85rem;
+    margin-top: -10px;
+    margin-bottom: 4px;
+    display: block;
+  }
+  
+  /* ----- RESPONSIVE ----- */
+  @media (max-width: 600px) {
+    .category-form-create {
+      margin: 100px 15px 30px 15px;
+      padding: 20px;
+    }
+  
+    .save-button-category,
+    .back-button-form-category {
+      font-size: 15px;
+    }
+  
+    .title-category-form {
+      font-size: 1.3rem;
+    }
+  }
+  
