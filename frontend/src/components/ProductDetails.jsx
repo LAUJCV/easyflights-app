@@ -5,6 +5,7 @@ import StarRatings from "react-star-ratings";
 import Swal from "sweetalert2";
 import { ShareModal } from './ShareModal';
 import { ReviewForm } from "./ReviewForm";
+import * as FaIcons from "react-icons/fa";
 import 'sweetalert2/dist/sweetalert2.min.css';
 import '../styles/ProductDetails.css';
 
@@ -22,72 +23,77 @@ export const ProductDetails = () => {
   const [message, setMessage] = useState({ type: "", text: "" });
   const [showGallery, setShowGallery] = useState(false);
   const [showShareModal, setShowShareModal] = useState(false);
+  const [selectedDate, setSelectedDate] = useState("");
+  const [existingReservation, setExistingReservation] = useState(null);
 
-  const userStorage = JSON.parse(localStorage.getItem('user'));
+  const storedUser = localStorage.getItem("user");
+  const userStorage = storedUser && storedUser !== "undefined" ? JSON.parse(storedUser) : null;
+  const isAdminUser = userStorage?.roles?.some(r => r.authority === "ROLE_ADMIN");
+
+  const formatDate = (value) => {
+    if (!value) return "";
+    const [y, m, d] = String(value).split("T")[0].split("-");
+    return `${d.padStart(2, "0")}/${m.padStart(2, "0")}/${y}`;
+  };
 
   // ==============================
-  // CARGA INICIAL
-  // ==============================
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        // --- Peticiones paralelas con manejo individual ---
-        const [productRes, policiesRes, reviewsRes, datesRes] = await Promise.allSettled([
-          axios.get(`http://localhost:8080/api/products/${id}`),
-          axios.get("http://localhost:8080/api/policies"),
-          axios.get(`http://localhost:8080/api/reviews/product/${id}`),
-          axios.get(`http://localhost:8080/api/products/${id}/reserved-dates`)
-        ]);
-  
-        // --- PRODUCTO ---
-        if (productRes.status === "fulfilled") {
-          setProduct(productRes.value.data);
-        } else {
-          console.warn("Error al cargar producto:", productRes.reason);
-          setMessage({ type: "error", text: "No se pudo cargar el producto" });
-        }
-  
-        // --- POLÍTICAS ---
-        if (policiesRes.status === "fulfilled") {
-          setPolicies(policiesRes.value.data);
-        }
-  
-        // --- RESEÑAS ---
-        if (reviewsRes.status === "fulfilled") {
-          const data = reviewsRes.value.data;
-          const reviewsData = Array.isArray(data) ? data : [];
-          setReviews(reviewsData);
-  
-          if (reviewsData.length > 0) {
-            const total = reviewsData.reduce((sum, r) => sum + (r.rating || 0), 0);
-            setAverageRating(total / reviewsData.length);
-          } else {
-            setAverageRating(0);
-          }
-        } else {
-          console.warn("No hay reseñas o error al obtenerlas");
-          setReviews([]);
-          setAverageRating(0);
-        }
-  
-        // --- FECHAS RESERVADAS ---
-        if (datesRes.status === "fulfilled") {
-          const data = datesRes.value.data;
-          const parsedDates = Array.isArray(data) ? data.map(date => new Date(date)) : [];
-          setReservedDates(parsedDates);
-        } else {
-          setReservedDates([]);
-        }
-  
-      } catch (err) {
-        console.error("Error al cargar datos:", err);
-        setMessage({ type: "error", text: "Error al cargar información del producto" });
+// CARGA INICIAL DE DATOS
+// ==============================
+useEffect(() => {
+  const fetchData = async () => {
+    try {
+      const [productRes, policiesRes, reviewsRes, datesRes] = await Promise.allSettled([
+        axios.get(`http://localhost:8080/api/products/${id}`),
+        axios.get("http://localhost:8080/api/policies"),
+        axios.get(`http://localhost:8080/api/reviews/product/${id}`),
+        axios.get(`http://localhost:8080/api/products/${id}/reserved-dates`)
+      ]);
+
+      if (productRes.status === "fulfilled") setProduct(productRes.value.data);
+      if (policiesRes.status === "fulfilled") setPolicies(policiesRes.value.data);
+
+      if (reviewsRes.status === "fulfilled") {
+        const data = reviewsRes.value.data || [];
+        setReviews(data);
+        setAverageRating(data.length ? data.reduce((sum, r) => sum + (r.rating || 0), 0) / data.length : 0);
       }
-    };
-  
-    fetchData();
-  }, [id]);
-  
+
+      if (datesRes.status === "fulfilled") {
+        const data = datesRes.value.data || [];
+        const parsedDates = Array.isArray(data) ? data.map(date => new Date(date)) : [];
+        setReservedDates(parsedDates);
+      }
+
+      // Verificar si el usuario ya tiene reserva vigente
+      if (userStorage) {
+        const token = localStorage.getItem("token");
+        const res = await axios.get(`http://localhost:8080/api/reservations/user/${userStorage.id}`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+
+        const existing = res.data.find(r => r.productId === Number(id) && new Date(r.endDate) >= new Date());
+        if (existing) {
+          setExistingReservation(existing);
+          setHasReserved(true);
+        }
+
+        // habilitar reseñas si el usuario tiene reserva confirmada
+        const canLeaveReview = res.data.some(r =>
+          r.productId === Number(id) && r.status === "CONFIRMED"
+        );
+        setCanReview(canLeaveReview);
+      }
+
+    } catch (err) {
+      console.error("Error al cargar datos:", err);
+      setMessage({ type: "error", text: "Error al cargar información del producto" });
+    }
+  };
+
+  fetchData();
+}, [id, userStorage]);
+
+
   // ==============================
   // MANEJO DE RESERVA
   // ==============================
@@ -110,30 +116,87 @@ export const ProductDetails = () => {
       return;
     }
 
-    try {
-      await axios.post(`http://localhost:8080/api/products/${id}/reserved-dates`, {
-        userId: user.id,
-        date: new Date().toISOString().split("T")[0]
+    if (!selectedDate) {
+      Swal.fire({
+        title: "Selecciona una fecha",
+        text: "Debes elegir una fecha antes de reservar.",
+        icon: "warning",
+        confirmButtonColor: "#2AA1BD",
       });
+      return;
+    }
 
-      setHasReserved(true);
-      setMessage({ type: "success", text: "Reserva creada exitosamente ✅" });
+    try {
+      const token = localStorage.getItem("token");
+      const date = new Date(selectedDate);
+      const formattedDate = date.toISOString().split("T")[0];
+
+      const response = await axios.post(
+        "http://localhost:8080/api/reservations",
+        {
+          productId: Number(id),
+          userId: user.id,
+          startDate: formattedDate,
+          endDate: formattedDate,
+        },
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+
+      const data = response.data;
+
+      // Caso: ya tiene una reserva existente
+      if (data.message === "YA_TIENE_RESERVA") {
+        setHasReserved(true);
+        setExistingReservation(data);
+        Swal.fire({
+          icon: "info",
+          title: "Reserva existente",
+          html: `Ya tienes una reserva activa para este producto:<br>
+                <b>${formatDate(data.startDate)}</b> hasta <b>${formatDate(data.endDate)}</b>.`,
+          confirmButtonColor: "#2AA1BD",
+          background: "#f5fcfc",
+        });
+        return;
+      }
+
+      // Caso: reserva nueva creada
+      if (response.status === 201) {
+        setHasReserved(true);
+        setReservedDates([formattedDate]);
+        Swal.fire({
+          title: "¡Reserva confirmada!",
+          text: `Has reservado el producto para el día ${formatDate(formattedDate)}`,
+          icon: "success",
+          confirmButtonColor: "#2AA1BD",
+        });
+      }
     } catch (err) {
-      setMessage({
-        type: "error",
-        text: err.response?.data?.message || "Error al realizar la reserva"
+      console.error("Error al crear reserva:", err);
+
+      let errorMessage = "Error al realizar la reserva. Por favor intenta nuevamente.";
+
+      if (err.response?.data) {
+        if (typeof err.response.data === "string") errorMessage = err.response.data;
+        else if (err.response.data.message) errorMessage = err.response.data.message;
+        else if (err.response.data.details) errorMessage = err.response.data.details;
+      }
+
+      Swal.fire({
+        title: "Aviso",
+        text: errorMessage,
+        icon: "warning",
+        confirmButtonColor: "#2AA1BD",
       });
     }
   };
 
   // ==============================
-  // CARGA CONDICIONAL
+  // RENDER
   // ==============================
   if (!product) return <p className="loading">Cargando producto...</p>;
 
-  // ==============================
-  // RENDER
-  // ==============================
   return (
     <div className="product-details">
       <header className="detail-header">
@@ -141,8 +204,13 @@ export const ProductDetails = () => {
         <button className="button-details" onClick={() => navigate(-1)}>⬅ Volver</button>
       </header>
 
-      {message.text && (
-        <p className={`message-banner ${message.type}`}>{message.text}</p>
+      {/* === Mensaje informativo === */}
+      {existingReservation && (
+        <div className="existing-reservation-banner">
+          Tienes una reserva para este producto del{" "}
+          <b>{formatDate(existingReservation.startDate)}</b> al{" "}
+          <b>{formatDate(existingReservation.endDate)}</b>.
+        </div>
       )}
 
       <div className="product-body">
@@ -153,39 +221,12 @@ export const ProductDetails = () => {
         {product.images?.length > 0 && (
           <div className="image-gallery">
             <div className="principal-image">
-              <img
-                src={`http://localhost:8080${product.images[0]?.url}`}
-                alt="Principal"
-              />
+              <img src={`http://localhost:8080${product.images[0]?.url}`} alt="Principal" />
             </div>
             <div className="image-grid">
-              {product.images.slice(1, 5).map((img, i) => (
-                img?.url && (
-                  <img
-                    key={i}
-                    src={`http://localhost:8080${img.url}`}
-                    alt={`Imagen ${i + 2}`}
-                  />
-                )
-              ))}
-            </div>
-          </div>
-        )}
-
-        {showGallery && (
-          <div className="modal-overlay">
-            <div className="modal-container">
-              <h3>Galería completa</h3>
-              <div className="modal-grid">
-                {product.images?.map((img, i) => (
-                  img?.url && (
-                    <img key={i} src={`http://localhost:8080${img.url}`} alt={`Imagen ${i + 1}`} />
-                  )
-                ))}
-              </div>
-              <div className="close-button-container">
-                <button onClick={() => setShowGallery(false)} className="close-button">Cerrar</button>
-              </div>
+              {product.images.slice(1, 5).map((img, i) =>
+                img?.url && <img key={i} src={`http://localhost:8080${img.url}`} alt={`Imagen ${i + 2}`} />
+              )}
             </div>
           </div>
         )}
@@ -199,9 +240,19 @@ export const ProductDetails = () => {
           <div className="features-section">
             <h4 className="title-features">Características</h4>
             <ul className="list-features">
-              {product.features.map((f) => (
-                <li key={f.id}><span>{f.icon}</span> {f.name}</li>
-              ))}
+              {product.features.map((f) => {
+                const IconComponent = FaIcons[f.icon];
+                return (
+                  <li key={f.id}>
+                    {IconComponent ? (
+                      <IconComponent className="feature-icon" />
+                    ) : (
+                      <span className="feature-icon">{f.icon}</span>
+                    )}
+                    {f.name}
+                  </li>
+                );
+              })}
             </ul>
           </div>
         )}
@@ -211,17 +262,34 @@ export const ProductDetails = () => {
       <div className="reservation-section">
         <h4 className="reservation-title">Reserva Ahora</h4>
         <div className="reservation-actions">
-          <button className="btn-reserve" disabled={hasReserved} onClick={handleReserveClick}>
-            {hasReserved ? "Ya reservado" : "Reservar"}
-          </button>
+          {isAdminUser ? (
+            <div className="admin-reserve-disabled">
+              <p>Los administradores no pueden realizar reservas.</p>
+            </div>
+          ) : (
+            !hasReserved ? (
+              <>
+                <label htmlFor="reservation-date" className="label-date">Selecciona una fecha:</label>
+                <input
+                  id="reservation-date"
+                  type="date"
+                  className="input-date"
+                  min={new Date().toISOString().split("T")[0]}
+                  onChange={(e) => setSelectedDate(e.target.value)}
+                />
+                <button className="btn-reserve" onClick={handleReserveClick}>
+                  Reservar
+                </button>
+              </>
+            ) : (
+              <button className="btn-reserve" disabled>
+                {existingReservation
+                  ? `Ya reservado para el día ${formatDate(existingReservation.startDate)}`
+                  : "Ya reservado"}
+              </button>
+            )
+          )}
         </div>
-
-        {hasReserved && reservedDates.length > 0 && (
-          <p className="text-reserved">
-            Ya reservaste este producto para el día{" "}
-            <strong>{new Date(reservedDates[0]).toLocaleDateString()}</strong>
-          </p>
-        )}
       </div>
 
       {/* ==== Políticas ==== */}
@@ -245,47 +313,45 @@ export const ProductDetails = () => {
 
       {/* ==== Reseñas ==== */}
       <div className="rating-section">
-        <div className="summaty-review">
-          <h4>Valoraciones de usuarios</h4>
-          <StarRatings
-            rating={averageRating}
-            starRatedColor="#ffd700"
-            numberOfStars={5}
-            name="rating"
-            starDimension="30px"
-            starSpacing="5px"
-          />
-          <p>{averageRating.toFixed(1)} estrellas · {reviews.length} reseñas</p>
+        <h4>Valoraciones de usuarios</h4>
+        <StarRatings
+          rating={averageRating}
+          starRatedColor="#ffd700"
+          numberOfStars={5}
+          name="rating"
+          starDimension="30px"
+          starSpacing="5px"
+        />
+        <p>{averageRating.toFixed(1)} estrellas · {reviews.length} reseñas</p>
 
-          {reviews.map((r, i) => (
-            <div key={i} className="review-card">
-              <strong>{r.user?.firstName} {r.user?.lastName}</strong> · <small>{r.date}</small>
-              <StarRatings
-                rating={r.rating}
-                starRatedColor="#ffd700"
-                numberOfStars={5}
-                name="rating"
-                starDimension="20px"
-                starSpacing="4px"
-              />
-              <p>{r.comment}</p>
-            </div>
-          ))}
-
-          {userStorage && !userStorage.isAdmin && canReview && (
-            <ReviewForm
-              productId={product.id}
-              userId={userStorage.id}
-              onReviewSubmitted={() => {
-                axios.get(`http://localhost:8080/api/reviews/product/${id}`).then(res => {
-                  setReviews(res.data);
-                  const total = res.data.reduce((sum, r) => sum + r.rating, 0);
-                  setAverageRating(total / res.data.length);
-                });
-              }}
+        {reviews.map((r, i) => (
+          <div key={i} className="review-card">
+            <strong>{r.user?.firstName} {r.user?.lastName}</strong> · <small>{r.date}</small>
+            <StarRatings
+              rating={r.rating}
+              starRatedColor="#ffd700"
+              numberOfStars={5}
+              name="rating"
+              starDimension="20px"
+              starSpacing="4px"
             />
-          )}
-        </div>
+            <p>{r.comment}</p>
+          </div>
+        ))}
+
+        {userStorage && !isAdminUser && canReview && (
+          <ReviewForm
+            productId={product.id}
+            userId={userStorage.id}
+            onReviewSubmitted={() => {
+              axios.get(`http://localhost:8080/api/reviews/product/${id}`).then(res => {
+                setReviews(res.data);
+                const total = res.data.reduce((sum, r) => sum + r.rating, 0);
+                setAverageRating(total / res.data.length);
+              });
+            }}
+          />
+        )}
       </div>
 
       {/* ==== Compartir ==== */}

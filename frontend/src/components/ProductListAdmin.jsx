@@ -78,6 +78,7 @@ export const ProductListAdmin = () => {
             <tr>
               <th>ID</th>
               <th>Nombre</th>
+              <th>Precio (USD)</th>
               <th>Acciones</th>
             </tr>
           </thead>
@@ -86,6 +87,7 @@ export const ProductListAdmin = () => {
               <tr key={product.id}>
                 <td>{product.id}</td>
                 <td>{product.name}</td>
+                <td>{product.price ? `$${product.price}` : "—"}</td>
                 <td>
                   <button
                     className="edit-btn"

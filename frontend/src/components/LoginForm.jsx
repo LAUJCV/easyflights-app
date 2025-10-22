@@ -52,18 +52,27 @@ export const LoginForm = () => {
         credentials
       );
 
-      const { token, user } = response.data;
+      const { token, userId, email, roles } = response.data;
+
+      // Guarda los datos correctamente
       localStorage.setItem("token", token);
-      localStorage.setItem("user", JSON.stringify(user));
+      localStorage.setItem(
+        "user",
+        JSON.stringify({
+          id: userId,
+          email,
+          roles,
+        })
+      );
 
       setMessage("✅ Inicio de sesión exitoso");
       navigate("/");
       setTimeout(() => window.location.reload(), 400);
     } catch (err) {
       if (err.response?.status === 401) {
-        setMessage("⚠️ Credenciales incorrectas. Verifica tus datos.");
+        setMessage("Credenciales incorrectas. Verifica tus datos.");
       } else {
-        setMessage("❌ Error al iniciar sesión. Intenta más tarde.");
+        setMessage("Error al iniciar sesión. Intenta más tarde.");
       }
       setCredentials({ email: "", password: "" });
     } finally {

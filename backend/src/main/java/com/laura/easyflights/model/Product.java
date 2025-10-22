@@ -29,23 +29,21 @@ public class Product {
 
     @ManyToMany
     @JsonIgnoreProperties("products")
-    @JoinTable(
-        name = "product_feature",
-        joinColumns = @JoinColumn(name = "product_id"),
-        inverseJoinColumns = @JoinColumn(name = "feature_id")
-    )
+    @JoinTable(name = "product_feature", joinColumns = @JoinColumn(name = "product_id"), inverseJoinColumns = @JoinColumn(name = "feature_id"))
+
     private List<Feature> features;
 
     @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
-    @JsonIgnore 
+    @JsonIgnore
     private List<ReservationDate> lstReservationDate = new ArrayList<>();
 
-    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL)
-    @JsonIgnore 
+    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore
+    private List<Reservation> reservations = new ArrayList<>();
+
+    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore
     private List<Review> reviews = new ArrayList<>();
-
-
-
 
     // Constructores (uno vacío para que JPA cree objetos de manera automática)
     public Product() {
@@ -59,11 +57,11 @@ public class Product {
 
     // Setters y Getters
 
-    public List<ReservationDate> getReservationDates(){
+    public List<ReservationDate> getReservationDates() {
         return lstReservationDate;
     }
 
-    public void setReservationDate(List<ReservationDate> lstReservationDate){
+    public void setReservationDate(List<ReservationDate> lstReservationDate) {
         this.lstReservationDate = lstReservationDate;
     }
 
@@ -107,19 +105,19 @@ public class Product {
         this.images = images;
     }
 
-    public Category getCategory(){
+    public Category getCategory() {
         return category;
     }
 
-    public void setCategory(Category category){
+    public void setCategory(Category category) {
         this.category = category;
     }
-    
-    public List<Feature> getFeatures(){
+
+    public List<Feature> getFeatures() {
         return features;
     }
 
-    public void setFeatures(List<Feature> features){
+    public void setFeatures(List<Feature> features) {
         this.features = features;
     }
 

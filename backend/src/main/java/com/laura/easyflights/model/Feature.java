@@ -2,6 +2,8 @@ package com.laura.easyflights.model;
 
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -21,6 +23,7 @@ public class Feature {
     String icon;
 
     @ManyToMany(mappedBy = "features")
+    @JsonIgnore  
     private List<Product> products;
 
     public Feature(){

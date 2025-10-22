@@ -8,6 +8,8 @@ import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -19,7 +21,7 @@ import com.laura.easyflights.repository.*;
 public class ProductService {
 
     private static final Logger logger = LoggerFactory.getLogger(ProductService.class);
-    private static final String UPLOAD_DIR = "/Users/lauracamargo/Documents/ProyectoDG/backend/uploads";
+    private static final String UPLOAD_DIR = System.getProperty("user.dir") + "/uploads";
 
     private final ProductRepository productRepository;
     private final ReservationRepository reservationRepository;
@@ -28,10 +30,10 @@ public class ProductService {
     private final FeatureRepository featureRepository;
 
     public ProductService(ProductRepository productRepository,
-                          ReservationRepository reservationRepository,
-                          ReservationDateRepository reservationDateRepository,
-                          CategoryRepository categoryRepository,
-                          FeatureRepository featureRepository) {
+            ReservationRepository reservationRepository,
+            ReservationDateRepository reservationDateRepository,
+            CategoryRepository categoryRepository,
+            FeatureRepository featureRepository) {
         this.productRepository = productRepository;
         this.reservationRepository = reservationRepository;
         this.reservationDateRepository = reservationDateRepository;
@@ -62,37 +64,27 @@ public class ProductService {
                 });
     }
 
-    // ====================================
-    // CREAR PRODUCTO COMPLETO (validado)
-    // ====================================
     public Product createProduct(String name, String description, Long categoryId,
-                                 Double price, List<Long> featuresId, MultipartFile[] images) {
+            Double price, List<Long> featuresId, MultipartFile[] images) {
 
         logger.info("Creando nuevo producto '{}'", name);
 
         if (name == null || name.isBlank()) {
-            logger.warn("Nombre del producto vacío o nulo");
             throw new IllegalArgumentException("El nombre del producto es obligatorio");
         }
         if (price == null || price <= 0) {
-            logger.warn("Precio inválido para el producto '{}'", name);
             throw new IllegalArgumentException("El precio debe ser mayor a cero");
         }
 
         if (productRepository.existsByName(name)) {
-            logger.warn("Intento duplicado de creación para producto '{}'", name);
             throw new IllegalArgumentException("El producto '" + name + "' ya existe");
         }
 
         Category category = categoryRepository.findById(categoryId)
-                .orElseThrow(() -> {
-                    logger.warn("Categoría con ID={} no encontrada", categoryId);
-                    return new RuntimeException("Categoría no encontrada");
-                });
+                .orElseThrow(() -> new RuntimeException("Categoría no encontrada"));
 
         List<Feature> features = featureRepository.findAllById(featuresId);
         if (features.isEmpty()) {
-            logger.warn("El producto '{}' no tiene características asignadas", name);
             throw new IllegalArgumentException("Debe seleccionar al menos una característica");
         }
 
@@ -112,6 +104,34 @@ public class ProductService {
         return saved;
     }
 
+    // ================================
+    // ACTUALIZAR PRODUCTO
+    // ================================
+    public ResponseEntity<Product> updateProduct(Long id, Product updatedProduct) {
+        Product existing = productRepository.findById(id).orElse(null);
+
+        if (existing == null) {
+            logger.warn("Producto con ID={} no encontrado.", id);
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+
+        if (updatedProduct.getName() != null && !updatedProduct.getName().isBlank()) {
+            existing.setName(updatedProduct.getName());
+        }
+
+        if (updatedProduct.getDescription() != null && !updatedProduct.getDescription().isBlank()) {
+            existing.setDescription(updatedProduct.getDescription());
+        }
+
+        if (updatedProduct.getPrice() != null && updatedProduct.getPrice() > 0) {
+            existing.setPrice(updatedProduct.getPrice());
+        }
+
+        Product saved = productRepository.save(existing);
+        logger.info("Producto ID={} actualizado correctamente.", saved.getId());
+        return ResponseEntity.ok(saved);
+    }
+
     // ====================================
     // GUARDAR IMÁGENES EN DISCO Y CREAR ENTIDADES
     // ====================================
@@ -125,13 +145,12 @@ public class ProductService {
         }
 
         for (MultipartFile file : images) {
-            String fileName = file.getOriginalFilename();
-            if (fileName == null || fileName.isBlank()) {
-                logger.warn("Archivo de imagen inválido o sin nombre, se omite.");
+            if (file.isEmpty())
                 continue;
-            }
 
+            String fileName = UUID.randomUUID() + "_" + file.getOriginalFilename();
             File destination = new File(uploadDir, fileName);
+
             try {
                 file.transferTo(destination);
                 logger.info("Imagen guardada correctamente: {}", fileName);
@@ -141,7 +160,7 @@ public class ProductService {
             }
 
             ProductImage img = new ProductImage();
-            img.setUrl("/uploads/" + fileName);
+            img.setUrl("/uploads" + fileName);
             img.setProduct(product);
             imageList.add(img);
         }
@@ -183,8 +202,7 @@ public class ProductService {
                     product.getDescription(),
                     product.getPrice(),
                     product.getImages(),
-                    average
-            );
+                    average);
         }).collect(Collectors.toList());
     }
 

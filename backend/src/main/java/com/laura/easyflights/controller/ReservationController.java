@@ -18,7 +18,6 @@ import com.laura.easyflights.service.ReservationService;
 public class ReservationController {
 
     private static final Logger logger = LoggerFactory.getLogger(ReservationController.class);
-
     private final ReservationService reservationService;
 
     public ReservationController(ReservationService reservationService) {
@@ -29,58 +28,25 @@ public class ReservationController {
     // CREAR RESERVA
     // ================================
     @PostMapping
-    public ResponseEntity<?> createReservation(@RequestBody ReservationCreateRequest req) {
-        logger.info("Solicitud recibida para crear una nueva reserva del usuario ID={} para el producto ID={}", 
-                req.userId(), req.productId());
+    public ResponseEntity<ReservationSummaryResponse> createReservation(@RequestBody ReservationCreateRequest req) {
+        logger.info("Solicitud recibida para crear reserva: usuario ID={}, producto ID={}", req.userId(), req.productId());
 
-        try {
-            ReservationSummaryResponse response = reservationService.create(req);
-            logger.info("Reserva creada exitosamente con ID={} para el usuario ID={}", 
-                    response.reservationId(), req.userId());
-            return ResponseEntity.status(HttpStatus.CREATED).body(response);
-
-        } catch (IllegalArgumentException e) {
-            logger.warn("Error de validación al crear reserva (usuario ID={}): {}", req.userId(), e.getMessage());
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
-
-        } catch (RuntimeException e) {
-            logger.warn("Recurso no encontrado al crear reserva (usuario ID={}): {}", req.userId(), e.getMessage());
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
-
-        } catch (Exception e) {
-            logger.error("Error inesperado al crear la reserva para el usuario ID={}: {}", req.userId(), e.getMessage());
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("Error al crear la reserva: " + e.getMessage());
-        }
+        ReservationSummaryResponse response = reservationService.createReservation(req);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     // ================================
-    // OBTENER RESERVAS DE USUARIO
+    // OBTENER RESERVAS POR USUARIO
     // ================================
     @GetMapping("/user/{userId}")
-    public ResponseEntity<?> getUserReservations(@PathVariable Long userId) {
-        logger.info("Solicitud recibida para obtener reservas del usuario con ID={}", userId);
+    public ResponseEntity<List<ReservationSummaryResponse>> getUserReservations(@PathVariable Long userId) {
+        logger.info("Consultando reservas del usuario ID={}", userId);
 
-        try {
-            List<ReservationSummaryResponse> reservations = reservationService.getReservationsByUser(userId);
-
-            if (reservations.isEmpty()) {
-                logger.info("El usuario con ID={} no tiene reservas registradas.", userId);
-                return ResponseEntity.status(HttpStatus.NO_CONTENT)
-                        .body("No se encontraron reservas para este usuario.");
-            }
-
-            logger.info("Se recuperaron {} reservas para el usuario ID={}.", reservations.size(), userId);
-            return ResponseEntity.ok(reservations);
-
-        } catch (RuntimeException e) {
-            logger.warn("Usuario con ID={} no encontrado: {}", userId, e.getMessage());
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
-
-        } catch (Exception e) {
-            logger.error("Error al obtener reservas del usuario ID={}: {}", userId, e.getMessage());
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("Error al obtener las reservas: " + e.getMessage());
+        List<ReservationSummaryResponse> reservations = reservationService.getReservationsByUser(userId);
+        if (reservations.isEmpty()) {
+            return ResponseEntity.noContent().build();
         }
+
+        return ResponseEntity.ok(reservations);
     }
 }

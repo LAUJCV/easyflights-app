@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import * as FaIcons from "react-icons/fa"; // ✅ Importar todos los íconos de FontAwesome
 import "../styles/ProductForm.css";
 
 export const ProductForm = () => {
@@ -20,7 +21,7 @@ export const ProductForm = () => {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
-  // ======= CARGA DE DATOS =======
+  // ======= CARGA DE CATEGORÍAS =======
   useEffect(() => {
     axios
       .get("http://localhost:8080/api/categories")
@@ -28,6 +29,7 @@ export const ProductForm = () => {
       .catch((err) => console.error("Error al cargar categorías:", err));
   }, []);
 
+  // ======= CARGA DE CARACTERÍSTICAS =======
   useEffect(() => {
     axios
       .get("http://localhost:8080/api/features")
@@ -130,6 +132,13 @@ export const ProductForm = () => {
     }
   };
 
+  // ======= FUNCIÓN PARA RENDERIZAR ÍCONOS =======
+  const renderIcon = (iconName) => {
+    if (!iconName) return null;
+    const IconComponent = FaIcons[iconName];
+    return IconComponent ? <IconComponent className="icon-feature" /> : <span>{iconName}</span>;
+  };
+
   return (
     <div className="form-wrapper-form-admin">
       <form
@@ -211,7 +220,8 @@ export const ProductForm = () => {
                     onChange={() => handleFeatureChange(feature.id)}
                     className="checkbox-feature"
                   />
-                  {feature.icon} {feature.name}
+                  {renderIcon(feature.icon)} {/* Ícono visual */}
+                  <span className="feature-name">{feature.name}</span>
                 </label>
               ))}
             </div>

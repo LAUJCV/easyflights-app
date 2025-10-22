@@ -111,6 +111,14 @@
     width: 115px;
     transform: translateY(-1px);
   }
+
+  .table-list-admin td svg {
+    vertical-align: middle;
+    color: #187b7b;
+    margin: 0 auto;
+    display: block;
+  }
+  
   
   /* ===== Responsivo ===== */
   @media (max-width: 600px) {

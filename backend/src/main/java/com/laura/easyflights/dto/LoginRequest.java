@@ -7,7 +7,7 @@ public class LoginRequest {
 
     public LoginRequest(){};
 
-    public String getEmaill(){
+    public String getEmail(){
         return email;
     }
 

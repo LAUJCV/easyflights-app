@@ -2,11 +2,11 @@ package com.laura.easyflights.model;
 
 import java.util.List;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -24,8 +24,8 @@ public class Category {
     private String title;
     private String description;
 
-    @OneToMany(mappedBy = "category")
-    @JsonIgnore 
+    @OneToMany(mappedBy = "category", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @JsonIgnoreProperties("category")
     private List<Product> products;
 
     @OneToOne(mappedBy = "category", cascade = CascadeType.ALL)
@@ -41,13 +41,13 @@ public class Category {
         this.description = description;
     }
 
-    public CategoryImage getImage(){
+    public CategoryImage getImage() {
         return image;
     }
 
-    public void setImage(CategoryImage image){
+    public void setImage(CategoryImage image) {
         this.image = image;
-        if(image != null) {
+        if (image != null) {
             image.setCategory(this);
         }
     }
@@ -76,11 +76,11 @@ public class Category {
         this.description = description;
     }
 
-    public List<Product> getProducts(){
+    public List<Product> getProducts() {
         return products;
     }
 
-    public void setProducts(List<Product> products){
+    public void setProducts(List<Product> products) {
         this.products = products;
     }
 

@@ -19,10 +19,6 @@ public class Reservation {
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "reservation_id")
-    private Reservation reservation;
-
     @Column(length = 500, nullable = true)
     private String notes;
 
@@ -54,10 +50,6 @@ public class Reservation {
         return user;
     }
 
-    public Reservation getReservation() {
-        return reservation;
-    }
-
     public LocalDate getStartDate() {
         return startDate;
     }
@@ -84,10 +76,6 @@ public class Reservation {
 
     public void setUser(User user) {
         this.user = user;
-    }
-
-    public void setReservation(Reservation reservation) {
-        this.reservation = reservation;
     }
 
     public void setStartDate(LocalDate startDate) {

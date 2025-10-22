@@ -41,17 +41,14 @@ public class ReservationService {
         this.emailService = emailService;
     }
 
-    // ==========================================
-    // CREAR UNA NUEVA RESERVA (CON VALIDACIONES)
-    // ==========================================
+    // ================================
+    // CREAR NUEVA RESERVA
+    // ================================
     @Transactional
-    public ReservationSummaryResponse create(ReservationCreateRequest req) {
-        logger.info("Iniciando creación de reserva para usuario ID={} y producto ID={}", req.userId(), req.productId());
+    public ReservationSummaryResponse createReservation(ReservationCreateRequest req) {
+        logger.info("Creando reserva para usuario ID={} y producto ID={}", req.userId(), req.productId());
 
-        // Validar campos obligatorios
-        if (req.productId() == null || req.userId() == null ||
-                req.startDate() == null || req.endDate() == null) {
-            logger.warn("Solicitud de reserva con datos incompletos: {}", req);
+        if (req.productId() == null || req.userId() == null || req.startDate() == null || req.endDate() == null) {
             throw new IllegalArgumentException("Faltan datos obligatorios para crear la reserva");
         }
 
@@ -59,44 +56,56 @@ public class ReservationService {
         LocalDate end = req.endDate();
 
         if (end.isBefore(start)) {
-            logger.warn("Fecha de fin {} anterior a la de inicio {}", end, start);
-            throw new IllegalArgumentException("La fecha de fin no puede ser anterior a la fecha de inicio");
+            throw new IllegalArgumentException("La fecha de fin no puede ser anterior a la de inicio");
         }
 
-        // Buscar producto y usuario
         Product product = productRepository.findById(req.productId())
-                .orElseThrow(() -> {
-                    logger.error("Producto no encontrado con ID={}", req.productId());
-                    return new RuntimeException("Producto no encontrado");
-                });
-
+                .orElseThrow(() -> new RuntimeException("Producto no encontrado"));
         User user = userRepository.findById(req.userId())
-                .orElseThrow(() -> {
-                    logger.error("Usuario no encontrado con ID={}", req.userId());
-                    return new RuntimeException("Usuario no encontrado");
-                });
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
 
-        logger.info("Validando solapamientos y disponibilidad para producto '{}' entre {} y {}",
-                product.getName(), start, end);
+        // Buscar si el usuario ya tiene una reserva futura para ese producto
+        List<Reservation> existingReservations = reservationRepository.findByUserIdAndProductId(user.getId(),
+                product.getId());
+        if (!existingReservations.isEmpty()) {
+            // Tomar la reserva más próxima en el futuro
+            Reservation upcoming = existingReservations.stream()
+                    .filter(r -> !r.getEndDate().isBefore(LocalDate.now()))
+                    .findFirst()
+                    .orElse(null);
 
-        // Validar solapamientos
-        var overlapping = reservationRepository
-                .findByProductIdAndStartDateLessThanEqualAndEndDateGreaterThanEqual(product.getId(), end, start);
+            if (upcoming != null) {
+                logger.info("El usuario ID={} ya tiene una reserva activa para el producto ID={} desde {} hasta {}",
+                        user.getId(), product.getId(), upcoming.getStartDate(), upcoming.getEndDate());
 
+                // Devolvemos la reserva existente en vez de lanzar error
+                return new ReservationSummaryResponse(
+                        upcoming.getId(),
+                        product.getId(),
+                        product.getName(),
+                        user.getId(),
+                        upcoming.getStartDate(),
+                        upcoming.getEndDate(),
+                        upcoming.getStatus().name(),
+                        "YA_TIENE_RESERVA",
+                        upcoming.getNotes(),
+                        upcoming.getPassengers());
+            }
+        }
+
+        // 🔒 Validar solapamientos
+        var overlapping = reservationRepository.findByProductIdAndStartDateLessThanEqualAndEndDateGreaterThanEqual(
+                product.getId(), end, start);
         if (!overlapping.isEmpty()) {
-            logger.warn("El producto '{}' ya tiene reservas en el rango solicitado", product.getName());
             throw new IllegalArgumentException("El producto ya está reservado en ese rango de fechas");
         }
 
-        // Validar días bloqueados
         boolean blocked = reservationDateRepository.existsByProductIdAndDateBetween(product.getId(), start, end);
         if (blocked) {
-            logger.warn("Existen días bloqueados para el producto '{}' en el rango {} - {}", product.getName(), start, end);
             throw new IllegalArgumentException("Existen días no disponibles en el rango seleccionado");
         }
 
-        // Crear reserva
-        logger.info("Creando reserva para el usuario '{}' y producto '{}'", user.getEmail(), product.getName());
+        // 🟢 Crear nueva reserva
         Reservation reservation = new Reservation();
         reservation.setProduct(product);
         reservation.setUser(user);
@@ -104,24 +113,20 @@ public class ReservationService {
         reservation.setEndDate(end);
         reservation.setStatus(ReservationStatus.CONFIRMED);
         reservation = reservationRepository.save(reservation);
-        logger.info("Reserva creada exitosamente con ID={}", reservation.getId());
 
-        // Guardar días individuales
-        logger.info("Registrando fechas individuales de la reserva...");
+        // Guardar días
         List<ReservationDate> reservationDates = new ArrayList<>();
-        for (LocalDate d = start; !d.isAfter(end); d = d.plusDays(1)) {
-            ReservationDate date = new ReservationDate();
-            date.setDate(d);
-            date.setProduct(product);
-            date.setUser(user);
-            reservationDates.add(date);
+        for (LocalDate date = start; !date.isAfter(end); date = date.plusDays(1)) {
+            ReservationDate rd = new ReservationDate();
+            rd.setDate(date);
+            rd.setProduct(product);
+            rd.setUser(user);
+            reservationDates.add(rd);
         }
         reservationDateRepository.saveAll(reservationDates);
-        logger.info("Se guardaron {} días asociados a la reserva ID={}", reservationDates.size(), reservation.getId());
 
-        // Enviar correo de confirmación
+        // 📧 Enviar correo (mantenemos esto igual)
         try {
-            logger.info("Enviando correo de confirmación de reserva a '{}'", user.getEmail());
             emailService.sendReservationEmail(
                     user.getEmail(),
                     user.getFirstName() + " " + user.getLastName(),
@@ -129,9 +134,8 @@ public class ReservationService {
                     reservation.getStartDate().toString(),
                     reservation.getEndDate().toString(),
                     reservation.getStatus().name());
-            logger.info("Correo de confirmación enviado correctamente a {}", user.getEmail());
         } catch (MessagingException e) {
-            logger.error("No se pudo enviar el correo al usuario {}: {}", user.getEmail(), e.getMessage());
+            logger.error("Error al enviar correo: {}", e.getMessage());
         }
 
         return new ReservationSummaryResponse(
@@ -147,35 +151,32 @@ public class ReservationService {
                 reservation.getPassengers());
     }
 
-    // ==========================================
-    // OBTENER RESERVAS DE UN USUARIO
-    // ==========================================
+    // ================================
+    // OBTENER RESERVAS POR USUARIO
+    // ================================
     public List<ReservationSummaryResponse> getReservationsByUser(Long userId) {
-        logger.info("Consultando reservas del usuario ID={}", userId);
-
         if (userId == null) {
-            logger.warn("ID de usuario nulo al intentar obtener reservas");
             throw new IllegalArgumentException("El ID de usuario no puede ser nulo");
         }
 
-        var userReservations = reservationRepository.findByUserIdOrderByStartDateDesc(userId);
-
-        if (userReservations.isEmpty()) {
-            logger.warn("El usuario ID={} no tiene reservas registradas", userId);
-            throw new RuntimeException("El usuario no tiene reservas registradas");
+        var reservations = reservationRepository.findByUserIdOrderByStartDateDesc(userId);
+        if (reservations.isEmpty()) {
+            logger.info("El usuario ID={} no tiene reservas registradas", userId);
+            return List.of();
         }
 
-        logger.info("Se encontraron {} reservas para el usuario {}", userReservations.size(), userId);
-        return userReservations.stream().map(r -> new ReservationSummaryResponse(
-                r.getId(),
-                r.getProduct().getId(),
-                r.getProduct().getName(),
-                r.getUser().getId(),
-                r.getStartDate(),
-                r.getEndDate(),
-                r.getStatus().name(),
-                "Reserva de " + r.getProduct().getName(),
-                r.getNotes(),
-                r.getPassengers())).toList();
+        return reservations.stream()
+                .map(r -> new ReservationSummaryResponse(
+                        r.getId(),
+                        r.getProduct().getId(),
+                        r.getProduct().getName(),
+                        r.getUser().getId(),
+                        r.getStartDate(),
+                        r.getEndDate(),
+                        r.getStatus().name(),
+                        "Reserva de " + r.getProduct().getName(),
+                        r.getNotes(),
+                        r.getPassengers()))
+                .toList();
     }
 }

@@ -145,6 +145,17 @@
   background-color: rgb(238, 246, 246);
 }
 
+.icon-feature {
+  margin-right: 6px;
+  color: #187b7b;
+  font-size: 1.2rem;
+  vertical-align: middle;
+}
+.feature-name {
+  vertical-align: middle;
+}
+
+
 /* RESPONSIVE */
 @media (max-width: 600px) {
   .form-product-admin {

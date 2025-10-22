@@ -4,15 +4,24 @@ import '../styles/UserReservations.css'
 
 export const UserReservations = () => {
   const [reservations, setReservations] = useState([]);
-  const user = JSON.parse(localStorage.getItem("user"));
+
+  const storedUser = localStorage.getItem("user");
+  const user = storedUser ? JSON.parse(storedUser) : null;
 
   useEffect(() => {
     if (user) {
-      axios.get(`http://localhost:8080/api/reservations/user/${user.id}`)
+      const token = localStorage.getItem("token");
+
+      axios.get(`http://localhost:8080/api/reservations/user/${user.id}`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      })
         .then(res => setReservations(res.data))
         .catch(err => console.error("Error al cargar reservas:", err));
     }
   }, [user]);
+
 
   if (!user) {
     return <p style={{ color: "red" }}>Debes iniciar sesión para ver tu historial.</p>;

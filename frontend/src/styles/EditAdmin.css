@@ -1,0 +1,147 @@
+.edit-admin-container {
+    max-width: 700px;
+    margin: 40px auto;
+    padding: 30px 40px;
+    background-color: #f5fcfc;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(42, 161, 189, 0.1);
+    border: 1px solid #d0e6e6;
+  }
+  
+  .edit-admin-container h2 {
+    text-align: center;
+    color: #2aa1bd;
+    font-size: 1.8rem;
+    font-weight: 600;
+    margin-bottom: 25px;
+  }
+  
+  .form-edit-admin {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+  
+  .form-edit-admin label {
+    font-weight: 600;
+    color: #155b5b;
+    margin-bottom: 5px;
+  }
+  
+  .form-edit-admin input,
+  .form-edit-admin textarea {
+    padding: 10px 12px;
+    border: 1px solid #b4dddd;
+    border-radius: 6px;
+    font-size: 15px;
+    color: #333;
+    transition: all 0.2s ease;
+  }
+  
+  .form-edit-admin input:focus,
+  .form-edit-admin textarea:focus {
+    outline: none;
+    border-color: #2aa1bd;
+    box-shadow: 0 0 4px rgba(42, 161, 189, 0.3);
+  }
+  
+  .form-edit-admin textarea {
+    resize: none;
+    height: 100px;
+  }
+  
+  .edit-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 25px;
+  }
+  
+  .save-btn {
+    background-color: #2aa1bd;
+    color: #fff;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-weight: 500;
+    font-size: 15px;
+    transition: 0.3s ease;
+  }
+  
+  .save-btn:hover {
+    background-color: #21899f;
+  }
+  
+  .back-button {
+    background-color: transparent;
+    color: #2aa1bd;
+    border: 1px solid #2aa1bd;
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-weight: 500;
+    transition: 0.3s ease;
+  }
+  
+  .back-button:hover {
+    background-color: #2aa1bd;
+    color: #fff;
+  }
+
+  /* ==== ICON LISTA DESPLEGABLE ==== */
+.icon-input-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  
+  .icon-list-toggle {
+    background-color: #2aa1bd;
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    font-size: 14px;
+  }
+  
+  .icon-list-toggle:hover {
+    background-color: #21899f;
+  }
+  
+  .icon-list-container {
+    max-height: 200px;
+    overflow-y: scroll;
+    background-color: #f0fafa;
+    border: 1px solid #b4dddd;
+    border-radius: 6px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 10px;
+    padding: 10px;
+    margin-top: 10px;
+  }
+  
+  .icon-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 6px;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: background-color 0.2s ease;
+  }
+  
+  .icon-item:hover {
+    background-color: #e1f4f7;
+  }
+  
+  .icon-item p {
+    font-size: 11px;
+    text-align: center;
+    color: #155b5b;
+    margin-top: 4px;
+    word-break: break-word;
+  }
+  
+  

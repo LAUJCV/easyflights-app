@@ -4,8 +4,13 @@ import java.util.*;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.security.core.Authentication;
 
 import com.laura.easyflights.controller.EmailServer;
 import com.laura.easyflights.dto.LoginRequest;
@@ -27,10 +32,10 @@ public class UserService {
     private final JwtTokenUtil jwtTokenUtil;
 
     public UserService(UserRepository userRepository,
-                       ProductRepository productRepository,
-                       PasswordEncoder passwordEncoder,
-                       EmailServer emailServer,
-                       JwtTokenUtil jwtTokenUtil) {
+            ProductRepository productRepository,
+            PasswordEncoder passwordEncoder,
+            EmailServer emailServer,
+            JwtTokenUtil jwtTokenUtil) {
         this.userRepository = userRepository;
         this.productRepository = productRepository;
         this.passwordEncoder = passwordEncoder;
@@ -60,9 +65,7 @@ public class UserService {
             throw new IllegalArgumentException("El correo ya está registrado");
         }
 
-        // Asignar rol administrador si aplica
-        user.setIsAdmin(user.getEmail().equalsIgnoreCase("admin@gmail.com"));
-        logger.info("Usuario '{}' asignado como administrador: {}", user.getEmail(), user.getIsAdmin());
+        logger.info("Registrando usuario '{}', ¿es admin?: {}", user.getEmail(), user.getIsAdmin());
 
         // Hashear contraseña
         user.setPassword(passwordEncoder.encode(user.getPassword()));
@@ -85,39 +88,49 @@ public class UserService {
     // LOGIN CON TOKEN JWT
     // ======================
     public Map<String, Object> login(LoginRequest loginRequest) {
-        logger.info("Intentando login para el correo {}", loginRequest.getEmaill());
+        logger.info("🔐 Intentando iniciar sesión con email={}", loginRequest.getEmail());
 
-        Optional<User> optionalUser = userRepository.findByEmail(loginRequest.getEmaill());
-        if (optionalUser.isEmpty()) {
-            logger.warn("Intento de login con correo no registrado: {}", loginRequest.getEmaill());
-            throw new IllegalArgumentException("Usuario no encontrado");
+        // 1️⃣ Buscar usuario por email
+        User userEntity = userRepository.findByEmail(loginRequest.getEmail())
+                .orElseThrow(() -> {
+                    logger.warn("Usuario con email={} no encontrado", loginRequest.getEmail());
+                    return new RuntimeException("Usuario no encontrado");
+                });
+
+        // 2️⃣ Validar contraseña
+        if (!passwordEncoder.matches(loginRequest.getPassword(), userEntity.getPassword())) {
+            logger.warn("Contraseña incorrecta para el usuario con email={}", loginRequest.getEmail());
+            throw new RuntimeException("Credenciales inválidas");
         }
 
-        User user = optionalUser.get();
+        // 3️⃣ Crear authorities según el rol del usuario
+        List<SimpleGrantedAuthority> authorities = new ArrayList<>();
 
-        if (!passwordEncoder.matches(loginRequest.getPassword(), user.getPassword())) {
-            logger.warn("Contraseña incorrecta para usuario {}", user.getEmail());
-            throw new IllegalArgumentException("Contraseña incorrecta");
+        if (userEntity.getIsAdmin()) {
+            authorities.add(new SimpleGrantedAuthority("ROLE_ADMIN"));
+        } else {
+            authorities.add(new SimpleGrantedAuthority("ROLE_USER"));
         }
 
-        // Generar token JWT
-        String token = jwtTokenUtil.generateToken(user.getEmail());
-        logger.info("Token JWT generado exitosamente para usuario {}", user.getEmail());
+        // Crear objeto UserDetails (de Spring Security)
+        UserDetails userDetails = new org.springframework.security.core.userdetails.User(
+                userEntity.getEmail(),
+                userEntity.getPassword(),
+                authorities);
 
-        // Preparar respuesta
+        // Generar token JWT con roles
+        String token = jwtTokenUtil.generateToken(userDetails);
+
+        // Log bonito
+        logger.info("✅ Usuario autenticado: {} | Roles: {}", userEntity.getEmail(), authorities);
+
+        // Crear respuesta para el frontend
         Map<String, Object> response = new HashMap<>();
-        Map<String, Object> userData = new HashMap<>();
-
-        userData.put("id", user.getId());
-        userData.put("firstName", user.getFirstName());
-        userData.put("lastName", user.getLastName());
-        userData.put("email", user.getEmail());
-        userData.put("isAdmin", user.getIsAdmin());
-
         response.put("token", token);
-        response.put("user", userData);
+        response.put("userId", userEntity.getId());
+        response.put("email", userEntity.getEmail());
+        response.put("roles", authorities);
 
-        logger.info("Login exitoso para usuario {} (ID={})", user.getEmail(), user.getId());
         return response;
     }
 
@@ -138,27 +151,33 @@ public class UserService {
         return favorites;
     }
 
-    public void addFavorites(Long userId, Long productId) {
-        logger.info("Agregando producto ID={} a favoritos del usuario ID={}", productId, userId);
+    public ResponseEntity<String> addFavorites(Long userId, Long productId, Authentication auth) {
+        try {
+            String emailAutenticado = auth.getName();
+            logger.info("Token recibido de usuario autenticado: {}", emailAutenticado);
 
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> {
-                    logger.error("Usuario no encontrado con ID={}", userId);
-                    return new RuntimeException("Usuario no encontrado");
-                });
+            User user = userRepository.findByEmail(emailAutenticado)
+                    .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
 
-        Product product = productRepository.findById(productId)
-                .orElseThrow(() -> {
-                    logger.error("Producto no encontrado con ID={}", productId);
-                    return new RuntimeException("Producto no encontrado");
-                });
+            // Evita que un usuario modifique los favoritos de otro
+            if (!user.getId().equals(userId)) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                        .body("No tienes permiso para modificar los favoritos de otro usuario");
+            }
 
-        if (!user.getFavorites().contains(product)) {
-            user.getFavorites().add(product);
+            // Lógica real de agregar favorito
+            user.getFavorites().add(productRepository.findById(productId)
+                    .orElseThrow(() -> new RuntimeException("Producto no encontrado")));
+
             userRepository.save(user);
-            logger.info("Producto ID={} agregado exitosamente a los favoritos del usuario ID={}", productId, userId);
-        } else {
-            logger.warn("El producto ID={} ya estaba en los favoritos del usuario ID={}", productId, userId);
+
+            logger.info("Producto ID={} agregado correctamente a favoritos del usuario ID={}", productId, userId);
+            return ResponseEntity.ok("Producto agregado a favoritos");
+
+        } catch (Exception e) {
+            logger.error("Error al agregar favorito para usuario ID={}: {}", userId, e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Error al agregar favorito: " + e.getMessage());
         }
     }
 
@@ -180,6 +199,29 @@ public class UserService {
         user.getFavorites().remove(product);
         userRepository.save(user);
         logger.info("Producto ID={} eliminado de favoritos del usuario ID={}", productId, userId);
+    }
+
+    public ResponseEntity<?> getUserFavorites(Long userId, Authentication auth) {
+        try {
+            String emailAutenticado = auth.getName();
+            User user = userRepository.findByEmail(emailAutenticado)
+                    .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+
+            if (!user.getId().equals(userId)) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                        .body("No tienes permiso para ver los favoritos de otro usuario");
+            }
+
+            List<?> favorites = user.getFavorites() != null ? user.getFavorites() : List.of();
+
+            logger.info("Favoritos obtenidos correctamente para usuario ID={}", userId);
+            return ResponseEntity.ok(favorites);
+
+        } catch (Exception e) {
+            logger.error("Error al obtener favoritos del usuario ID={}: {}", userId, e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Error al obtener favoritos: " + e.getMessage());
+        }
     }
 
     // ======================

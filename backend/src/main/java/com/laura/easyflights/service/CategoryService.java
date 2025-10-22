@@ -4,9 +4,12 @@ import java.io.File;
 import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -18,7 +21,7 @@ import com.laura.easyflights.repository.CategoryRepository;
 public class CategoryService {
 
     private static final Logger logger = LoggerFactory.getLogger(CategoryService.class);
-    private static final String UPLOAD_PATH = "/Users/lauracamargo/Documents/ProyectoDG/backend/uploads";
+    private static final String UPLOAD_DIR = System.getProperty("user.dir") + "/uploads";
 
     private final CategoryRepository categoryRepository;
 
@@ -59,30 +62,34 @@ public class CategoryService {
             throw new RuntimeException("Ya existe una categoría con el título: " + title);
         }
 
-        // Guardar imagen en carpeta local
-        File dir = new File(UPLOAD_PATH);
+        // Crear carpeta si no existe
+        File dir = new File(UPLOAD_DIR);
         if (!dir.exists()) {
             boolean created = dir.mkdirs();
             logger.info("Directorio de carga creado: {}", created);
         }
 
-        String fileName = imageFile.getOriginalFilename();
+        // Nombre del archivo
+        String fileName = UUID.randomUUID() + "_" + imageFile.getOriginalFilename();
         if (fileName == null || fileName.trim().isEmpty()) {
-            logger.warn("Archivo de imagen inválido o no adjunto");
             throw new IllegalArgumentException("Debe adjuntar una imagen válida");
         }
 
-        String path = UPLOAD_PATH + "/" + fileName;
-        logger.info("Guardando imagen de categoría en {}", path);
-        imageFile.transferTo(new File(path));
+        // Ruta absoluta donde se guarda la imagen
+        String filePath = UPLOAD_DIR + File.separator + fileName;
+        logger.info("Guardando imagen en {}", filePath);
 
-        // Crear categoría con su imagen
+        // Guardar físicamente el archivo
+        imageFile.transferTo(new File(filePath));
+
+        // Crear la categoría primero
         Category category = new Category();
         category.setTitle(title.trim());
         category.setDescription(description.trim());
 
+        // Crear y asociar la imagen
         CategoryImage imageCategory = new CategoryImage();
-        imageCategory.setUrl("/uploads/" + fileName);
+        imageCategory.setUrl("/uploads" + fileName);
         imageCategory.setCategory(category);
         category.setImage(imageCategory);
 
@@ -94,9 +101,40 @@ public class CategoryService {
     // ====================================
     // BUSCAR CATEGORÍA POR ID
     // ====================================
-    public Optional<Category> findCategoryById(Long id) {
-        logger.info("Buscando categoría con ID={}", id);
-        return categoryRepository.findById(id);
+    public ResponseEntity<Category> getCategoryByIdResponse(Long id) {
+        Optional<Category> categoryOpt = categoryRepository.findById(id);
+
+        if (categoryOpt.isEmpty()) {
+            logger.warn("Categoría con ID={} no encontrada.", id);
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+
+        logger.info("Categoría ID={} encontrada correctamente.", id);
+        return ResponseEntity.ok(categoryOpt.get());
+    }
+
+    // ================================
+    // ACTUALIZAR CATEGORÍA
+    // ================================
+    public ResponseEntity<Category> updateCategory(Long id, Category updatedCategory) {
+        Category existing = categoryRepository.findById(id).orElse(null);
+
+        if (existing == null) {
+            logger.warn("Categoría con ID={} no encontrada.", id);
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+
+        if (updatedCategory.getTitle() != null && !updatedCategory.getTitle().isBlank()) {
+            existing.setTitle(updatedCategory.getTitle());
+        }
+
+        if (updatedCategory.getDescription() != null && !updatedCategory.getDescription().isBlank()) {
+            existing.setDescription(updatedCategory.getDescription());
+        }
+
+        Category saved = categoryRepository.save(existing);
+        logger.info("Categoría ID={} actualizada correctamente", saved.getId());
+        return ResponseEntity.ok(saved);
     }
 
     // ====================================

@@ -21,7 +21,6 @@ import com.laura.easyflights.service.ProductService;
 public class ProductController {
 
     private static final Logger logger = LoggerFactory.getLogger(ProductController.class);
-
     private final ProductService productService;
 
     public ProductController(ProductService productService) {
@@ -32,74 +31,71 @@ public class ProductController {
     // LISTAR TODOS LOS PRODUCTOS
     // ================================
     @GetMapping
-    public ResponseEntity<?> getAllProducts() {
+    public ResponseEntity<List<Product>> getAllProducts() {
         logger.info("Solicitud recibida: obtener todos los productos.");
 
-        try {
-            List<Product> products = productService.getAllProductsShuffled();
-            logger.info("Se recuperaron {} productos desde la base de datos.", products.size());
-            return ResponseEntity.ok(products);
-        } catch (Exception e) {
-            logger.error("Error al obtener los productos: {}", e.getMessage());
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("Error al obtener los productos: " + e.getMessage());
+        List<Product> products = productService.getAllProductsShuffled();
+
+        if (products.isEmpty()) {
+            logger.warn("No existen productos registrados actualmente.");
+            return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
         }
+
+        logger.info("Se recuperaron {} productos desde la base de datos.", products.size());
+        return ResponseEntity.ok(products);
     }
 
     // ================================
     // PRODUCTOS DISPONIBLES POR RANGO
     // ================================
     @GetMapping("/available")
-    public ResponseEntity<?> getAvailableProducts(
+    public ResponseEntity<List<Product>> getAvailableProducts(
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate start,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate end) {
 
         logger.info("Consulta de productos disponibles entre {} y {}.", start, end);
 
-        try {
-            List<Product> available = productService.findAvailableProducts(start, end);
-            logger.info("Se encontraron {} productos disponibles en el rango especificado.", available.size());
-            return ResponseEntity.ok(available);
-
-        } catch (IllegalArgumentException e) {
-            logger.warn("Parámetros inválidos al consultar disponibilidad: {}", e.getMessage());
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
-
-        } catch (Exception e) {
-            logger.error("Error al consultar disponibilidad: {}", e.getMessage());
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("Error al consultar disponibilidad: " + e.getMessage());
+        if (start == null || end == null) {
+            throw new IllegalArgumentException("Debe proporcionar las fechas de inicio y fin.");
         }
+
+        List<Product> available = productService.findAvailableProducts(start, end);
+
+        if (available.isEmpty()) {
+            logger.warn("No se encontraron productos disponibles en el rango especificado.");
+            return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+        }
+
+        logger.info("Se encontraron {} productos disponibles en el rango especificado.", available.size());
+        return ResponseEntity.ok(available);
     }
 
     // ================================
     // OBTENER PRODUCTO POR ID
     // ================================
     @GetMapping("/{id}")
-    public ResponseEntity<?> getProductById(@PathVariable Long id) {
+    public ResponseEntity<Product> getProductById(@PathVariable Long id) {
         logger.info("Solicitud recibida para obtener producto con ID={}", id);
 
-        try {
-            Product product = productService.getProductByIdOrThrow(id);
-            logger.info("Producto con ID={} obtenido correctamente.", id);
-            return ResponseEntity.ok(product);
+        Product product = productService.getProductByIdOrThrow(id);
+        logger.info("Producto con ID={} obtenido correctamente.", id);
+        return ResponseEntity.ok(product);
+    }
 
-        } catch (RuntimeException e) {
-            logger.warn("Producto con ID={} no encontrado: {}", id, e.getMessage());
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
-
-        } catch (Exception e) {
-            logger.error("Error interno al obtener producto con ID={}: {}", id, e.getMessage());
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("Error al obtener producto: " + e.getMessage());
-        }
+    // ================================
+    // ACTUALIZAR PRODUCTO
+    // ================================
+    @PutMapping("/{id}")
+    public ResponseEntity<Product> updateProduct(@PathVariable Long id, @RequestBody Product product) {
+        logger.info("Solicitud recibida: actualizar producto ID={}", id);
+        return productService.updateProduct(id, product);
     }
 
     // ================================
     // CREAR PRODUCTO (multipart)
     // ================================
     @PostMapping(consumes = "multipart/form-data")
-    public ResponseEntity<?> addProduct(
+    public ResponseEntity<Product> addProduct(
             @RequestParam("name") String name,
             @RequestParam("description") String description,
             @RequestParam("categoryId") Long categoryId,
@@ -109,65 +105,49 @@ public class ProductController {
 
         logger.info("Solicitud para crear un nuevo producto: {}", name);
 
-        try {
-            Product saved = productService.createProduct(name, description, categoryId, price, featuresId, images);
-            logger.info("Producto '{}' creado exitosamente con ID={}", saved.getName(), saved.getId());
-            return ResponseEntity.status(HttpStatus.CREATED).body(saved);
-
-        } catch (IllegalArgumentException e) {
-            logger.warn("Error de validación al crear producto '{}': {}", name, e.getMessage());
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
-
-        } catch (RuntimeException e) {
-            logger.warn("Error de negocio al crear producto '{}': {}", name, e.getMessage());
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
-
-        } catch (Exception e) {
-            logger.error("Error inesperado al crear producto '{}': {}", name, e.getMessage());
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("Error al crear producto: " + e.getMessage());
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("El nombre del producto no puede estar vacío.");
         }
+        if (categoryId == null) {
+            throw new IllegalArgumentException("Debe especificar la categoría del producto.");
+        }
+        if (price == null || price <= 0) {
+            throw new IllegalArgumentException("El precio del producto debe ser mayor que cero.");
+        }
+
+        Product saved = productService.createProduct(name, description, categoryId, price, featuresId, images);
+        logger.info("Producto '{}' creado exitosamente con ID={}", saved.getName(), saved.getId());
+        return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }
 
     // ================================
     // ELIMINAR PRODUCTO
     // ================================
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> deleteProduct(@PathVariable Long id) {
-        logger.info("Solicitud recibida para eliminar producto con ID={}", id);
+    public ResponseEntity<String> deleteProduct(@PathVariable Long id) {
+        logger.info("Eliminando producto con ID={}", id);
 
-        try {
-            productService.deleteProduct(id);
-            logger.info("Producto con ID={} eliminado correctamente.", id);
-            return ResponseEntity.ok("Producto eliminado exitosamente");
+        productService.deleteProduct(id);
+        logger.info("Producto con ID={} eliminado correctamente.", id);
 
-        } catch (RuntimeException e) {
-            logger.warn("Producto con ID={} no encontrado: {}", id, e.getMessage());
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
-
-        } catch (Exception e) {
-            logger.error("Error al eliminar producto con ID={}: {}", id, e.getMessage());
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("Error al eliminar producto: " + e.getMessage());
-        }
+        return ResponseEntity.ok("Producto eliminado exitosamente");
     }
 
     // ================================
     // LISTAR PRODUCTOS CON PROMEDIO DE RATING
     // ================================
     @GetMapping("/with-ratings")
-    public ResponseEntity<?> getProductsWithRatings() {
+    public ResponseEntity<List<ProductDTO>> getProductsWithRatings() {
         logger.info("Solicitud recibida: listar productos con promedio de calificaciones.");
 
-        try {
-            List<ProductDTO> products = productService.getAllProductsWithAverageRating();
-            logger.info("Se obtuvieron {} productos con su promedio de calificación.", products.size());
-            return ResponseEntity.ok(products);
+        List<ProductDTO> products = productService.getAllProductsWithAverageRating();
 
-        } catch (Exception e) {
-            logger.error("Error al obtener productos con rating: {}", e.getMessage());
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("Error al obtener productos con rating: " + e.getMessage());
+        if (products.isEmpty()) {
+            logger.warn("No existen productos con calificaciones registradas.");
+            return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
         }
+
+        logger.info("Se obtuvieron {} productos con su promedio de calificación.", products.size());
+        return ResponseEntity.ok(products);
     }
 }

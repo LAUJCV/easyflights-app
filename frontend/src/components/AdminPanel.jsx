@@ -49,16 +49,24 @@ export const AdminPanel = () => {
                         <td className='button-table'> <button onClick={() => navigate('/categories')} className='button-admin'>Crear</button></td>
                     </tr>
                     <tr>
-                        <td>Eliminar Categorías</td>
-                        <td className='button-table'> <button onClick={() => navigate('/delete-category')} className='button-admin'>Eliminar</button></td>
+                        <td>Listar Categorías</td>
+                        <td className='button-table'> <button onClick={() => navigate('/categories-list')} className='button-admin'>Listar</button></td>
                     </tr>
                     <tr>
                         <td>Crear Características</td>
                         <td className='button-table'> <button onClick={() => navigate('/features')} className='button-admin'>Crear</button></td>
                     </tr>
                     <tr>
+                        <td>Listar Características</td>
+                        <td className='button-table'> <button onClick={() => navigate('/features-list')} className='button-admin'>Listar</button></td>
+                    </tr>
+                    <tr>
                         <td>Crear Políticas</td>
                         <td className='button-table'> <button onClick={() => navigate('/policies')} className='button-admin'>Crear</button></td>
+                    </tr>
+                    <tr>
+                        <td>Listar Políticas</td>
+                        <td className='button-table'> <button onClick={() => navigate('/policies-list')} className='button-admin'>Listar</button></td>
                     </tr>
                 </tbody>
             </table>

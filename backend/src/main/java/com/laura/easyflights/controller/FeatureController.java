@@ -17,7 +17,6 @@ import com.laura.easyflights.service.FeatureService;
 public class FeatureController {
 
     private static final Logger logger = LoggerFactory.getLogger(FeatureController.class);
-
     private final FeatureService featureService;
 
     public FeatureController(FeatureService featureService) {
@@ -28,75 +27,64 @@ public class FeatureController {
     // OBTENER TODAS LAS FEATURES
     // ================================
     @GetMapping
-    public ResponseEntity<?> getAllFeatures() {
+    public ResponseEntity<List<Feature>> getAllFeatures() {
         logger.info("Solicitud recibida: obtener todas las características.");
 
-        try {
-            List<Feature> features = featureService.getAllFeatures();
+        List<Feature> features = featureService.getAllFeatures();
 
-            if (features.isEmpty()) {
-                logger.warn("No existen características registradas en la base de datos.");
-                return ResponseEntity.status(HttpStatus.NO_CONTENT)
-                        .body("No existen características registradas");
-            }
-
-            logger.info("{} características encontradas y enviadas al cliente.", features.size());
-            return ResponseEntity.ok(features);
-
-        } catch (Exception e) {
-            logger.error("Error al obtener las características: {}", e.getMessage());
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("Error al obtener las características: " + e.getMessage());
+        if (features.isEmpty()) {
+            logger.warn("No existen características registradas en la base de datos.");
+            return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
         }
+
+        logger.info("{} características encontradas y enviadas al cliente.", features.size());
+        return ResponseEntity.ok(features);
+    }
+
+    // ================================
+    // OBTENER FEATURE POR ID
+    // ================================
+    @GetMapping("/{id}")
+    public ResponseEntity<Feature> getFeatureById(@PathVariable Long id) {
+        logger.info("GET /api/features/{}", id);
+        return featureService.getById(id);
+    }
+
+    // ================================
+    // ACTUALIZAR FEATURE POR ID
+    // ================================
+    @PutMapping("/{id}")
+    public ResponseEntity<Feature> updateFeature(@PathVariable Long id, @RequestBody Feature feature) {
+        logger.info("Solicitud recibida: actualizar característica ID={}", id);
+        return featureService.updateFeature(id, feature);
     }
 
     // ================================
     // CREAR NUEVA FEATURE
     // ================================
     @PostMapping
-    public ResponseEntity<?> createFeature(@RequestBody Feature feature) {
-        logger.info("🆕 Solicitud recibida para crear una nueva característica: {}", feature.getName());
+    public ResponseEntity<Feature> createFeature(@RequestBody Feature feature) {
+        logger.info("Creando nueva característica: {}", feature.getName());
 
-        try {
-            Feature savedFeature = featureService.saveFeature(feature);
-            logger.info("Característica '{}' creada exitosamente con ID={}", savedFeature.getName(), savedFeature.getId());
-            return ResponseEntity.status(HttpStatus.CREATED).body(savedFeature);
-
-        } catch (IllegalArgumentException e) {
-            logger.warn("Error de validación al crear característica '{}': {}", feature.getName(), e.getMessage());
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
-
-        } catch (RuntimeException e) {
-            logger.warn("Conflicto al crear característica '{}': {}", feature.getName(), e.getMessage());
-            return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
-
-        } catch (Exception e) {
-            logger.error("Error inesperado al crear característica '{}': {}", feature.getName(), e.getMessage());
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("Error al crear la característica: " + e.getMessage());
+        if (feature.getName() == null || feature.getName().isBlank()) {
+            throw new IllegalArgumentException("El nombre de la característica no puede estar vacío.");
         }
+
+        Feature savedFeature = featureService.saveFeature(feature);
+        logger.info("Característica '{}' creada exitosamente con ID={}", savedFeature.getName(), savedFeature.getId());
+        return ResponseEntity.status(HttpStatus.CREATED).body(savedFeature);
     }
 
     // ================================
     // ELIMINAR FEATURE POR ID
     // ================================
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> deleteFeature(@PathVariable Long id) {
-        logger.info("Solicitud recibida para eliminar característica con ID={}", id);
+    public ResponseEntity<String> deleteFeature(@PathVariable Long id) {
+        logger.info("🗑️ Eliminando característica con ID={}", id);
 
-        try {
-            featureService.deleteFeature(id);
-            logger.info("Característica con ID={} eliminada correctamente.", id);
-            return ResponseEntity.ok("Característica eliminada exitosamente");
+        featureService.deleteFeature(id);
 
-        } catch (RuntimeException e) {
-            logger.warn("Característica con ID={} no encontrada: {}", id, e.getMessage());
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
-
-        } catch (Exception e) {
-            logger.error("Error al eliminar característica con ID={}: {}", id, e.getMessage());
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("Error al eliminar la característica: " + e.getMessage());
-        }
+        logger.info("Característica con ID={} eliminada correctamente.", id);
+        return ResponseEntity.ok("Característica eliminada exitosamente");
     }
 }

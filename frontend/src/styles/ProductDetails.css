@@ -394,3 +394,27 @@
   font-weight: bold;
   margin-top: 100px;
 }
+
+.label-date {
+  display: block;
+  margin-bottom: 5px;
+  color: #187b7b;
+  font-weight: 600;
+}
+
+.input-date {
+  padding: 8px 12px;
+  border: 1px solid #187b7b;
+  border-radius: 8px;
+  margin-bottom: 10px;
+  font-size: 15px;
+  color: #155b5b;
+}
+
+.feature-icon {
+  font-size: 1.4rem;
+  margin-right: 8px;
+  color: #2aa1bd;
+  vertical-align: middle;
+}
+

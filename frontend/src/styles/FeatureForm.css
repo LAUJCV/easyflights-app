@@ -1,128 +1,202 @@
 .container-feature-form {
-    height: 90vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 20px;
-    background-color: rgb(230, 245, 245);
-  }
-  
+  height: 90vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  background-color: rgb(230, 245, 245);
+}
+
+.form-feature-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  justify-content: center;
+  width: 100%;
+  max-width: 380px;
+  border-radius: 10px;
+  padding: 25px;
+  align-items: center;
+  background-color: white;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  font-family: "Segoe UI", sans-serif;
+}
+
+.title-feature {
+  margin-bottom: 5px;
+  color: #187b7b;
+}
+
+.input-group-feature {
+  width: 80%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.input-group-feature label {
+  font-size: 15px;
+  color: #006e78;
+  margin-bottom: 4px;
+}
+
+.form-feature-form input {
+  border: 1px solid rgb(134, 188, 188);
+  outline: none;
+  padding: 8px 10px;
+  width: 100%;
+  font-size: 15px;
+  border-radius: 6px;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.form-feature-form input:focus {
+  border-color: #00b8b8;
+  box-shadow: 0 0 4px rgba(0, 184, 184, 0.4);
+}
+
+.form-feature-form input.error {
+  border-color: #d9534f !important;
+}
+
+.error-text {
+  color: #d9534f;
+  font-size: 0.85rem;
+  margin-top: 4px;
+  display: block;
+}
+
+/* MENSAJE SUPERIOR */
+.form-message {
+  text-align: center;
+  font-weight: 500;
+  color: #006e78;
+  background-color: #d4f5f5;
+  padding: 6px 10px;
+  border-radius: 6px;
+  margin-bottom: 10px;
+  width: 90%;
+}
+
+/* BOTONES */
+.features-button {
+  background-color: #00b8b8;
+  color: white;
+  width: 80%;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 6px;
+  margin-top: 10px;
+  cursor: pointer;
+  font-size: 15px;
+  transition: background-color 0.3s ease;
+}
+
+.features-button:hover {
+  background-color: #009999;
+}
+
+.features-button:disabled {
+  background-color: #b2dede;
+  cursor: not-allowed;
+}
+
+.button-back-login {
+  background-color: rgb(221, 240, 240);
+  color: #333;
+  width: 80%;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 5px;
+  margin-top: 5px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: background-color 0.3s ease;
+}
+
+.button-back-login:hover {
+  background-color: rgb(238, 246, 246);
+}
+
+/* ========================= */
+/* NUEVAS CLASES DEL ICON PICKER */
+/* ========================= */
+
+.icon-picker-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.selected-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  background: #f5fcfc;
+  border: 1px solid #b4dddd;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.icon-picker-popup {
+  position: absolute;
+  top: 70px;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  background: white;
+  border: 1px solid #b4dddd;
+  border-radius: 10px;
+  padding: 10px;
+  max-height: 320px;
+  overflow-y: auto;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.icon-search {
+  width: 100%;
+  padding: 6px 10px;
+  border: 1px solid #b4dddd;
+  border-radius: 6px;
+  margin-bottom: 8px;
+  font-size: 14px;
+  outline: none;
+}
+
+.icon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+  gap: 10px;
+}
+
+.icon-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 12px;
+  color: #187b7b;
+  padding: 6px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.icon-option:hover {
+  background: #e8f6f6;
+  transform: scale(1.05);
+}
+
+/* RESPONSIVE */
+@media (max-width: 500px) {
   .form-feature-form {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    justify-content: center;
-    width: 100%;
-    max-width: 380px;
-    border-radius: 10px;
-    padding: 25px;
-    align-items: center;
-    background-color: white;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-    font-family: "Segoe UI", sans-serif;
+    max-width: 90%;
+    padding: 20px;
   }
-  
-  .title-feature {
-    margin-bottom: 5px;
-    color: #187b7b;
+
+  .icon-picker-popup {
+    max-height: 250px;
   }
-  
-  .input-group-feature {
-    width: 80%;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  
-  .input-group-feature label {
-    font-size: 15px;
-    color: #006e78;
-    margin-bottom: 4px;
-  }
-  
-  .form-feature-form input {
-    border: 1px solid rgb(134, 188, 188);
-    outline: none;
-    padding: 8px 10px;
-    width: 100%;
-    font-size: 15px;
-    border-radius: 6px;
-    transition: border-color 0.3s, box-shadow 0.3s;
-  }
-  
-  .form-feature-form input:focus {
-    border-color: #00b8b8;
-    box-shadow: 0 0 4px rgba(0, 184, 184, 0.4);
-  }
-  
-  .form-feature-form input.error {
-    border-color: #d9534f !important;
-  }
-  
-  .error-text {
-    color: #d9534f;
-    font-size: 0.85rem;
-    margin-top: 4px;
-    display: block;
-  }
-  
-  /* MENSAJE SUPERIOR */
-  .form-message {
-    text-align: center;
-    font-weight: 500;
-    color: #006e78;
-    background-color: #d4f5f5;
-    padding: 6px 10px;
-    border-radius: 6px;
-    margin-bottom: 10px;
-    width: 90%;
-  }
-  
-  /* BOTONES */
-  .features-button {
-    background-color: #00b8b8;
-    color: white;
-    width: 80%;
-    padding: 8px 10px;
-    border: none;
-    border-radius: 6px;
-    margin-top: 10px;
-    cursor: pointer;
-    font-size: 15px;
-    transition: background-color 0.3s ease;
-  }
-  
-  .features-button:hover {
-    background-color: #009999;
-  }
-  
-  .features-button:disabled {
-    background-color: #b2dede;
-    cursor: not-allowed;
-  }
-  
-  .button-back-login {
-    background-color: rgb(221, 240, 240);
-    color: #333;
-    width: 80%;
-    padding: 8px 10px;
-    border: none;
-    border-radius: 5px;
-    margin-top: 5px;
-    cursor: pointer;
-    font-size: 14px;
-    transition: background-color 0.3s ease;
-  }
-  
-  .button-back-login:hover {
-    background-color: rgb(238, 246, 246);
-  }
-  
-  /* RESPONSIVE */
-  @media (max-width: 500px) {
-    .form-feature-form {
-      max-width: 90%;
-      padding: 20px;
-    }
-  }
-  
+}

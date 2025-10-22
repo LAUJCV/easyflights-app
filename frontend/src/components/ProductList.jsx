@@ -19,7 +19,23 @@ export const ProductList = () => {
   const [favorites, setFavorites] = useState([]);
 
   const productsPerPage = 10;
-  const user = JSON.parse(localStorage.getItem("user"));
+
+  // 🔒 Recuperar usuario de forma segura
+  const storedUser = localStorage.getItem("user");
+  let user = null;
+
+  try {
+    if (storedUser && storedUser !== "undefined" && storedUser !== "null") {
+      user = JSON.parse(storedUser);
+    }
+  } catch (error) {
+    console.warn("Error parsing user from localStorage:", error);
+    localStorage.removeItem("user");
+  }
+
+  // ✅ Determinar si el usuario es ADMIN
+  const isAdminUser = user?.roles?.some(r => r.authority === "ROLE_ADMIN");
+
   const userId = user?.id;
 
   // ==== CARGAR CATEGORÍAS Y PRODUCTOS ====
@@ -73,24 +89,52 @@ export const ProductList = () => {
       return;
     }
 
+    if (isAdminUser) {
+      Swal.fire({
+        icon: "info",
+        title: "Solo usuarios pueden marcar favoritos",
+        text: "Los administradores no tienen esta función.",
+        confirmButtonColor: "#2AA1BD",
+        background: "#f5fcfc"
+      });
+      return;
+    }
+
+    const token = localStorage.getItem("token");
+    if (!token) {
+      Swal.fire({
+        icon: "info",
+        title: "Token no encontrado",
+        text: "Por favor, inicia sesión nuevamente.",
+        confirmButtonColor: "#2AA1BD",
+        background: "#f5fcfc"
+      });
+      return;
+    }
+
     const isFavorite = favorites.includes(productId);
     const method = isFavorite ? axios.delete : axios.post;
     const url = `http://localhost:8080/api/users/${userId}/favorites/${productId}`;
 
-    method(url)
+    method(url, {}, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    })
       .then(() => {
         setFavorites(prev =>
           isFavorite ? prev.filter(id => id !== productId) : [...prev, productId]
         );
       })
-      .catch(() => {
+      .catch((error) => {
+        console.error("Error al actualizar favoritos:", error);
         Swal.fire({
           icon: "error",
           title: "Error",
           text: "No fue posible actualizar tus favoritos.",
           confirmButtonColor: "#2AA1BD"
         });
-      });
+      })
   };
 
   // ==== BÚSQUEDA ====
@@ -183,10 +227,14 @@ export const ProductList = () => {
     }
 
     const responses = await Promise.all(
-      updated.map(id => axios.get(`http://localhost:8080/api/categories/by-category/${id}`))
+      updated.map(id => axios.get(`http://localhost:8080/api/categories/${id}`))
     );
-    const filtered = responses.flatMap(res => res.data.products);
-    const uniqueProducts = Array.from(new Map(filtered.map(p => [p.id, p])).values());
+
+    const filtered = responses.flatMap(res => res.data?.products || []);
+    const uniqueProducts = Array.from(
+      new Map(filtered.map(p => [p?.id, p])).values()
+    ).filter(Boolean);
+
     setProducts(uniqueProducts);
   };
 
@@ -236,11 +284,19 @@ export const ProductList = () => {
         {currentProducts.map((product) => (
           <div key={product.id} className="product-card">
             <img src={`http://localhost:8080${product.images?.[0].url}`} alt={product.name} />
-            <div className="favorite-container-icon" onClick={() => handleToggleFavorites(product.id)}>
-              {favorites.includes(product.id)
-                ? <FaHeart className="heart-icon filled" />
-                : <FaRegHeart className="heart-icon" />}
-            </div>
+
+            {/* ❤️ Ocultar favoritos si es admin */}
+            {!isAdminUser && (
+              <div
+                className="favorite-container-icon"
+                onClick={() => handleToggleFavorites(product.id)}
+              >
+                {favorites.includes(product.id)
+                  ? <FaHeart className="heart-icon filled" />
+                  : <FaRegHeart className="heart-icon" />}
+              </div>
+            )}
+
             <div className="description-container">
               <h3>{product.name}</h3>
               <p>{product.description}</p>
@@ -249,6 +305,7 @@ export const ProductList = () => {
                 ? <p className="rating">⭐ {product.averageRating.toFixed(1)} / 5</p>
                 : <p className="no-rating">Sin calificaciones</p>}
             </div>
+
             <div className="button-container">
               <Link to={`/product/${product.id}`} className="button-product">Ver más</Link>
             </div>

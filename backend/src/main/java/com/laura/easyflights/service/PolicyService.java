@@ -31,29 +31,58 @@ public class PolicyService {
     }
 
     // ====================================
-    // GUARDAR POLÍTICA CON VALIDACIÓN
+    // OBTENER POLÍTICA POR ID
+    // ====================================
+    public Policy getPolicyById(Long id) {
+        logger.info("Buscando política con ID={}", id);
+        return policyRepository.findById(id).orElseThrow(() -> {
+            logger.warn("No se encontró ninguna política con ID={}", id);
+            return new RuntimeException("No se encontró la política con ID " + id);
+        });
+    }
+
+    // ====================================
+    // GUARDAR NUEVA POLÍTICA
     // ====================================
     public Policy savePolicy(Policy policy) {
         logger.info("Intentando guardar nueva política: '{}'", policy.getTitle());
 
-        if (policy.getTitle() == null || policy.getTitle().trim().isEmpty()) {
-            logger.warn("Creación fallida: título nulo o vacío");
-            throw new IllegalArgumentException("El título de la política es obligatorio");
-        }
+        validatePolicy(policy);
 
         if (policyRepository.existsByTitle(policy.getTitle().trim())) {
             logger.warn("Ya existe una política con el título '{}'", policy.getTitle());
             throw new IllegalArgumentException("Ya existe una política con el título: " + policy.getTitle());
         }
 
-        if (policy.getDescription() == null || policy.getDescription().trim().isEmpty()) {
-            logger.warn("Creación fallida: descripción vacía en política '{}'", policy.getTitle());
-            throw new IllegalArgumentException("La descripción de la política no puede estar vacía");
-        }
-
         Policy saved = policyRepository.save(policy);
         logger.info("Política '{}' creada exitosamente con ID={}", saved.getTitle(), saved.getId());
         return saved;
+    }
+
+    // ====================================
+    // ACTUALIZAR POLÍTICA EXISTENTE
+    // ====================================
+    public Policy updatePolicy(Long id, Policy policyDetails) {
+        logger.info("Actualizando política con ID={}", id);
+
+        Policy existingPolicy = policyRepository.findById(id).orElseThrow(() -> {
+            logger.warn("No existe una política con ID={}", id);
+            return new RuntimeException("No existe una política con ID " + id);
+        });
+
+        if (policyDetails.getTitle() != null && !policyDetails.getTitle().trim().isEmpty()) {
+            existingPolicy.setTitle(policyDetails.getTitle().trim());
+        }
+
+        if (policyDetails.getDescription() != null && !policyDetails.getDescription().trim().isEmpty()) {
+            existingPolicy.setDescription(policyDetails.getDescription().trim());
+        }
+
+        validatePolicy(existingPolicy);
+
+        Policy updated = policyRepository.save(existingPolicy);
+        logger.info("Política con ID={} actualizada exitosamente", id);
+        return updated;
     }
 
     // ====================================
@@ -69,5 +98,25 @@ public class PolicyService {
 
         policyRepository.deleteById(id);
         logger.info("Política con ID={} eliminada correctamente", id);
+    }
+
+    // ====================================
+    // VALIDACIÓN DE CAMPOS
+    // ====================================
+    private void validatePolicy(Policy policy) {
+        if (policy == null) {
+            logger.warn("Intento de guardar política nula");
+            throw new IllegalArgumentException("La política no puede ser nula");
+        }
+
+        if (policy.getTitle() == null || policy.getTitle().trim().isEmpty()) {
+            logger.warn("Validación fallida: título vacío");
+            throw new IllegalArgumentException("El título de la política es obligatorio");
+        }
+
+        if (policy.getDescription() == null || policy.getDescription().trim().isEmpty()) {
+            logger.warn("Validación fallida: descripción vacía");
+            throw new IllegalArgumentException("La descripción de la política es obligatoria");
+        }
     }
 }

@@ -4,6 +4,8 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import com.laura.easyflights.model.Feature;
@@ -28,6 +30,38 @@ public class FeatureService {
         List<Feature> features = featureRepository.findAll();
         logger.info("Se encontraron {} características", features.size());
         return features;
+    }
+
+    // ====================================
+    // OBTENER FEATURE POR ID
+    // ====================================
+    public ResponseEntity<Feature> getById(Long id) {
+        var feature = featureRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Característica no encontrada con ID=" + id));
+        return ResponseEntity.ok(feature);
+    }
+
+    // ================================
+    // ACTUALIZAR
+    // ================================
+    public ResponseEntity<Feature> updateFeature(Long id, Feature updatedFeature) {
+        Feature existing = featureRepository.findById(id).orElse(null);
+
+        if (existing == null) {
+            logger.warn("Característica con ID={} no encontrada.", id);
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+
+        if (updatedFeature.getName() != null && !updatedFeature.getName().isBlank()) {
+            existing.setName(updatedFeature.getName());
+        }
+        if (updatedFeature.getIcon() != null && !updatedFeature.getIcon().isBlank()) {
+            existing.setIcon(updatedFeature.getIcon());
+        }
+
+        Feature saved = featureRepository.save(existing);
+        logger.info("Característica ID={} actualizada correctamente", saved.getId());
+        return ResponseEntity.ok(saved);
     }
 
     // ====================================
